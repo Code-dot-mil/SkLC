@@ -11,7 +11,7 @@
     "site:typecheck": "npm --prefix products/deployment-kit/operator/site run typecheck"
   },
   "devDependencies": {
-    "markdownlint-cli2": "0.24.0",
+    "markdownlint-cli2": "0.24.2",
     "prettier": "3.9.10"
   }
 }

@@ -2,11 +2,11 @@
 
 > **RC · Release candidate.** Available for sponsor evaluation and feedback. Wait for release approval before using SkLC or the bundled skills in production.
 
-Skill Lifecycle (SkLC) repository and components provides guidance and tools to help teams use, assess, and share **agent skills**.
+Skill Lifecycle (SkLC) repository and components provide guidance and tools to help teams use, assess, and share **agent skills**.
 
 An **AI agent** is an AI application that can carry out tasks using instructions and tools. A **skill** gives an agent reusable instructions for a particular task. For example, a team could write a skill to help an agent check a document against a checklist, so people do not have to explain the same process each time.
 
-The SkLC repositories provides tools for assessing skills for potential problems and sharing them alongside review evidence. The SkLC provides the **Skill Exchange** which is a website where people can browse skills, read their instructions and assessment results, and download them for use with a compatible agent.
+The SkLC repositories provide tools for assessing skills for potential problems and sharing them alongside review evidence. The SkLC provides the **Skill Exchange** which is a website where people can browse skills, read their instructions and assessment results, and download them for use with a compatible agent.
 
 **New to AI agents or skills?** Start with [Using a skill](docs/using-skills.md) to understand what you need, how to choose a skill, and what to check before relying on its results. You can read about skills without installing software.
 
@@ -34,12 +34,12 @@ The tools in this repository support parts of that lifecycle. The assessment kit
 
 You can install skills, run assessments, or host an exchange independently. Start with the task you want to accomplish.
 
-| Your goal | What to use (starting point)| Guide | Download |
+| Your goal | What to use (starting point) | Guide | Download |
 | --- | --- | --- | --- |
-| Install the supplied skills | **Skill bundle** — four complete skill packages | [Install skills in your workspace](products/skill-bundle/README.md) | [GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases)/skill-bundle-#.#.#.zip|
-| Assess a skill you wrote or received | **Assessment kit** — a standalone Python command-line tool | [Install the kit and assess a local skill](products/assessment-kit/README.md) | [GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases)/skill_assessment-#.#.#-py3-none-any.whl| 
-| Put the supplied example exchange online | **Prebuilt deployment kit** — a ready-to-host website | [Install the site](products/deployment-kit/prebuilt/docs/install.md), then deploy to [GitLab Pages](products/deployment-kit/prebuilt/docs/deploy-gitlab-pages.md) or [another static host](products/deployment-kit/prebuilt/docs/deploy-static-hosting.md) |[GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases)/deployment-kit-prebuilt-#.#.#.zip|
-| Publish an exchange containing your team's skills | **Operator deployment kit** — assessment tooling, website source, and a GitLab pipeline | [Set up and maintain your exchange](products/deployment-kit/operator/docs/README.md) |[GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases)/deployment-kit-operator-#.#.#.zip||
+| Install the supplied skills | **Skill bundle** — four complete skill packages | [Install skills in your workspace](products/skill-bundle/README.md) | [`skill-bundle-#.#.#.zip`](https://github.com/Code-dot-mil/SkLC/releases) |
+| Assess a skill you wrote or received | **Assessment kit** — a standalone Python command-line tool | [Install the kit and assess a local skill](products/assessment-kit/README.md) | [`skill_assessment-#.#.#-py3-none-any.whl`](https://github.com/Code-dot-mil/SkLC/releases) |
+| Put the supplied example exchange online | **Prebuilt deployment kit** — a ready-to-host website | [Install the site](products/deployment-kit/prebuilt/docs/install.md), then deploy to [GitLab Pages](products/deployment-kit/prebuilt/docs/deploy-gitlab-pages.md) or [another static host](products/deployment-kit/prebuilt/docs/deploy-static-hosting.md) | [`deployment-kit-prebuilt-#.#.#.zip`](https://github.com/Code-dot-mil/SkLC/releases) |
+| Publish an exchange containing your team's skills | **Operator deployment kit** — assessment tooling, website source, and a GitLab pipeline | [Set up and maintain your exchange](products/deployment-kit/operator/docs/README.md) | [`deployment-kit-operator-#.#.#.zip`](https://github.com/Code-dot-mil/SkLC/releases) |
 
 Download the package for your chosen path from [GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases). Follow its installation guide to compare the download's SHA-256 checksum with the value displayed on the release page; matching checksums verify download integrity. The guides also cover required tools, package contents, and how to verify a successful installation or deployment.
 
@@ -62,7 +62,7 @@ The [bundle installation guide](products/skill-bundle/README.md) explains the ar
 
 ## Starting with the assessment kit
 
-The assessment kit helps an author investigate potential problems before using or sharing a skill. First , it runs the external **SkillSpector** scanner. Then, a preconfigured LLM is asked to review the findings in context (skills package and SkillSpector outputs). This second review is called **adjudication**. Skill contents are sent to the configured model provider.  This mean that using the assessment kit requires you have access to an approved Generative AI LLM and it can be reached from the assessment kit code.
+The assessment kit helps an author investigate potential problems before using or sharing a skill. First, it runs the external **SkillSpector** scanner. Then, a preconfigured LLM is asked to review the findings in context (skills package and SkillSpector outputs). This second review is called **adjudication**. Skill contents are sent to the configured model provider.  This means that using the assessment kit requires you have access to an approved Generative AI LLM and it can be reached from the assessment kit code.
 
 The kit produces a scanner report and an adjudication report. Its `summarize` command turns that pair into a readable account of confirmed problems to address, findings that still need investigation, alerts dismissed after contextual review (false positives), and review limitations. After revising a skill, assess it again to check the new content. See the [assessment guide](products/assessment-kit/README.md) for prerequisites, commands, and result interpretation.
 

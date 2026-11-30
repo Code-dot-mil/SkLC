@@ -142,3 +142,10 @@ The person finalizing the commit checks the attribution. When amending or squash
 If your coding tool does not load `AGENTS.md`, give it this section when requesting a commit message, or add the note yourself. The same convention applies when committing work copied from a browser chat.
 
 The `Assisted-by` format follows [OpenSSL's contribution guidance](https://github.com/openssl/openssl/blob/5be87c4438d91d7f6f28265b1d79ad9565731da3/CONTRIBUTING.md#L145). The `Skills-used` trailer is a SkLC convention adapting [PostHog's PR disclosure of agents, models, and invoked skills](https://github.com/PostHog/posthog/blob/574679ee6bff2aa7a286e272b5b418fe49ebc5cd/.github/pull_request_template.md).
+
+#### Finding the model label
+
+- **Codex:** In `$CODEX_HOME/sessions` (default `~/.codex/sessions`), search the dated subdirectories for the `rollout-*.jsonl` file whose name ends with `CODEX_THREAD_ID` followed by `.jsonl`. Read `payload.model` from the latest `turn_context` for the work you are attributing. If you switched models, check the turns that contributed to the commit. Ask contributing subagents to check their own sessions and report their labels. Use `unknown` if the record is unavailable. [Codex thread ID](https://github.com/openai/codex/tree/main/codex-rs/exec-server#command-metadata)
+- **Claude Code:** Read `model.id` from the status line input while doing the work. This field describes the current model, so capture it before switching models. [Claude Code status line](https://code.claude.com/docs/en/statusline)
+- **Cursor Agent CLI:** For a run captured with `--print --output-format stream-json`, read the `model` label from the `system` event with `subtype` set to `init`. Treat `Auto` as a selection if the run does not expose the resolved model. [Cursor CLI output format](https://cursor.com/docs/cli/reference/output-format)
+- **GitHub Copilot CLI:** Use `/usage` to see the current session's per-model usage. If the session lists multiple models, use the ones you can tie to the contribution. [Copilot CLI session commands](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview#context-management)

@@ -2,6 +2,7 @@
 
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -212,7 +213,7 @@ def request_completion(config: GatewayConfig, messages: list[dict], metadata: di
             time.sleep(delay)
         except (OSError, IncompleteRead) as exc:
             cause = exc.reason if isinstance(exc, urllib.error.URLError) else exc
-            if attempt or not isinstance(cause, (TimeoutError, ConnectionError, IncompleteRead)):
+            if attempt or not isinstance(cause, (TimeoutError, ConnectionError, ssl.SSLEOFError, IncompleteRead)):
                 raise
     metadata["calls_succeeded"] += 1
     model = completion.get("model")
@@ -362,6 +363,9 @@ def adjudicate_report(
                 decision = "Safe to use in the reviewed scope." if result["safe_to_use"] else "Caution recommended."
                 result["summary"] = (f"{decision} {counts['true_positive']} confirmed, "
                                      f"{counts['uncertain']} unresolved, {counts['false_positive']} ruled out.")
+                reasons = dict.fromkeys(v["summary"] for v in verdicts if not v["safe_to_use"])
+                if reasons:
+                    result["summary"] += "\n" + "\n".join(reasons)
             validate_verdict(result, issues)
             status = "completed"
         except ConfigurationUnavailable as exc:

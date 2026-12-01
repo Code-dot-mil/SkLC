@@ -1,5 +1,6 @@
 import json
 import shutil
+import ssl
 import subprocess
 import sys
 import urllib.error
@@ -309,7 +310,8 @@ def test_gateway_protocol_and_usage_are_retained(skill, scanner, gateway, tmp_pa
 
 
 @pytest.mark.parametrize('failure', ['credentials', 'model', 'unsupported', 'http', 'timeout', 'url-timeout', 'url',
-                                    'json', 'missing-finding', 'contradiction', 'uncertain', 'identity', 'truncated'])
+                                    'tls-eof', 'tls-cert', 'json', 'missing-finding', 'contradiction',
+                                    'uncertain', 'identity', 'truncated'])
 def test_adjudication_failure_is_explicit_and_preserves_native_report(
     skill, scanner, gateway, tmp_path, monkeypatch, failure,
 ):
@@ -327,6 +329,9 @@ def test_adjudication_failure_is_explicit_and_preserves_native_report(
         gateway['error'] = TimeoutError('test-secret')
     elif failure == 'url-timeout':
         gateway['error'] = urllib.error.URLError(TimeoutError('test-secret'))
+    elif failure in ('tls-eof', 'tls-cert'):
+        cause = ssl.SSLEOFError() if failure == 'tls-eof' else ssl.SSLCertVerificationError()
+        gateway['error'] = urllib.error.URLError(cause)
     elif failure == 'url':
         gateway['error'] = urllib.error.URLError('test-secret')
     elif failure == 'json':
@@ -356,7 +361,7 @@ def test_adjudication_failure_is_explicit_and_preserves_native_report(
     assert result['safe_to_use'] is None
     assert result['coverage_sufficient'] is None
     assert result['findings'][0]['determination'] == 'not_adjudicated'
-    attempts = 2 if failure in ('timeout', 'url-timeout') else 1
+    attempts = 2 if failure in ('timeout', 'url-timeout', 'tls-eof') else 1
     assert result['metadata']['calls_attempted'] == len(gateway['calls']) == (0 if unavailable else attempts)
     assert 'test-secret' not in path.read_text()
     if failure == 'truncated':

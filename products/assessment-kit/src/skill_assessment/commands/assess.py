@@ -26,6 +26,13 @@ BASE_DIR_ENV = "SKILL_ASSESSMENT_BASE_DIR"
 DEFAULT_ENFORCE_COVERAGE = False
 
 
+def assessment_digest(skill: Path, report_dir: Path | None = None) -> str:
+    try:
+        return skill_digest(skill)
+    except OSError as exc:
+        raise ScanError(f"Cannot hash skill package: {exc}", report_dir) from exc
+
+
 def assess_skill(
     skill: Path, output_dir: Path, *, static_only: bool = False, timeout: int = DEFAULT_TIMEOUT_SECONDS,
     if_changed: bool = False,
@@ -39,7 +46,7 @@ def assess_skill(
     validate_skill(skill)
     if output_dir.is_relative_to(skill):
         raise OutputDirectoryError("choose an output directory outside the skill")
-    digest = skill_digest(skill)
+    digest = assessment_digest(skill)
     current = if_changed and is_current_assessment(output_dir, digest, static_only=static_only)
     if current and not static_only:
         prior = json.loads((output_dir / "adjudication.json").read_text(encoding="utf-8"))
@@ -52,7 +59,7 @@ def assess_skill(
     # Scanning creates a unique sibling directory, keeping failed scans out of current output.
     report = scan_skill(skill, output_dir.parent, static_only=static_only, timeout=timeout, base_dir=base_dir,
                         max_completion_tokens=max_completion_tokens)
-    if skill_digest(skill) != digest:
+    if assessment_digest(skill, report.parent) != digest:
         raise ScanError("Skill changed during assessment; reports were not promoted.", report.parent)
     adjudication_path = report.with_name("adjudication.json")
     adjudication = json.loads(adjudication_path.read_text(encoding="utf-8"))

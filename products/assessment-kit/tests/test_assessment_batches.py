@@ -25,6 +25,8 @@ def test_batches_preserve_all_finding_identities_and_combine_judgments(skill, sc
     scanner['report']['issues'] = findings(45)
     scanner['report']['metadata']['inference_usage'] = [{'irrelevant_accounting': 'OMIT_THIS_ACCOUNTING'}]
     gateway['responses'] = [verdict(1, 20), verdict(21, 20, safe=False)]
+    concern = "The supplied instructions disclose private records."
+    gateway['responses'][1].update(summary=concern, findings=verdict(21, 20)['findings'])
     gateway['responses'][0]['summary'] = 'The skill is safe to use.'
     output = tmp_path / 'reports'
     assess(skill, output)
@@ -38,6 +40,7 @@ def test_batches_preserve_all_finding_identities_and_combine_judgments(skill, sc
     assert saved['status'] == 'completed'
     assert saved['safe_to_use'] is saved['coverage_sufficient'] is False
     assert 'Caution' in saved['summary'] and 'safe to use' not in saved['summary']
+    assert concern in saved['summary'] and '45 ruled out' in saved['summary']
     assert [f['index'] for f in saved['findings']] == list(range(1, 46))
     assert saved['metadata']['batches_completed'] == saved['metadata']['batches_total'] == 3
     assert json.loads((output / 'skillspector.json').read_text()) == scanner['report']

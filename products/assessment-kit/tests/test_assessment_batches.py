@@ -75,6 +75,7 @@ def test_bad_later_batch_preserves_validated_findings_without_completing_assessm
 ):
     scanner['report']['issues'] = findings(45)
     first = verdict(1, 20)
+    first['summary'] = 'Separate concern about credential exposure'
     first['safe_to_use'] = False
     first['findings'][0]['determination'] = 'true_positive'
     first['findings'][1]['determination'] = 'uncertain'
@@ -99,6 +100,8 @@ def test_bad_later_batch_preserves_validated_findings_without_completing_assessm
     assert all(f['determination'] == 'not_adjudicated' for f in saved['findings'][20:])
     assert main(['summarize', '--assessment-dir', str(retained)]) == 0
     summary = capsys.readouterr().out
+    assert first["summary"] in saved["summary"] and first["summary"] in summary
+    assert "Finding identity mismatch" in saved["summary"]
     assert "1 confirmed finding requires remediation" in summary
     assert "| False positives | 18 |" in summary
     assert "| Unresolved findings | 26 |" in summary

@@ -363,9 +363,6 @@ def adjudicate_report(
                 decision = "Safe to use in the reviewed scope." if result["safe_to_use"] else "Caution recommended."
                 result["summary"] = (f"{decision} {counts['true_positive']} confirmed, "
                                      f"{counts['uncertain']} unresolved, {counts['false_positive']} ruled out.")
-                reasons = dict.fromkeys(v["summary"] for v in verdicts if not v["safe_to_use"])
-                if reasons:
-                    result["summary"] += "\n" + "\n".join(reasons)
             validate_verdict(result, issues)
             status = "completed"
         except ConfigurationUnavailable as exc:
@@ -394,6 +391,10 @@ def adjudicate_report(
         for verdict in verdicts:
             for finding in verdict["findings"]:
                 result["findings"][finding["index"] - 1] = finding
+    if status != "completed" or len(verdicts) > 1 or metadata.get("skipped_files"):
+        reasons = dict.fromkeys(v["summary"] for v in verdicts if not v["safe_to_use"])
+        if reasons:
+            result["summary"] += "\n" + "\n".join(reasons)
     metadata["duration_seconds"] = round(time.monotonic() - started, 3)
     result.update(status=status, scope=SCOPE, metadata=metadata)
     return save_adjudication(result, output)

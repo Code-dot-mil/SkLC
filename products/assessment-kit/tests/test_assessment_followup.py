@@ -10,7 +10,8 @@ def test_public_assess_reviews_requested_files_together_and_reuses_the_pair(skil
     (skill / 'run.py').write_text('print("safe example")\n')
     (skill / 'reference.md').write_text('Context for the example.\n')
     (skill / 'unrequested.txt').write_text('UNREQUESTED_CONTENT')
-    gateway['responses'] = [{'request_files': ['run.py', 'reference.md']}]
+    (skill / 'diagram.png').write_bytes(b'\x89PNG\r\n')
+    gateway['responses'] = [{'request_files': ['run.py', 'diagram.png', 'reference.md']}]
     gateway['usage'] = {'prompt_tokens': 100, 'completion_tokens': 30, 'total_tokens': 130}
     output = tmp_path / 'reports'
 
@@ -19,13 +20,17 @@ def test_public_assess_reviews_requested_files_together_and_reuses_the_pair(skil
     assert len(gateway['calls']) == 2
     first, second = (json.loads(call.data) for call in gateway['calls'])
     evidence = json.loads(first['messages'][1]['content'])
-    assert set(evidence['file_inventory']) == {'SKILL.md', 'run.py', 'reference.md', 'unrequested.txt'}
+    assert set(evidence['file_inventory']) == {'SKILL.md', 'run.py', 'reference.md', 'unrequested.txt', 'diagram.png'}
     assert 'safe example' not in gateway['calls'][0].data.decode()
-    supplied = json.loads(second['messages'][-1]['content'])['files']
-    assert supplied == {'run.py': '1: print("safe example")', 'reference.md': '1: Context for the example.'}
+    followup = json.loads(second['messages'][-1]['content'])
+    assert followup['files'] == {'run.py': '1: print("safe example")', 'reference.md': '1: Context for the example.'}
+    assert followup['skipped_files'] == ['diagram.png']
     assert 'UNREQUESTED_CONTENT' not in gateway['calls'][1].data.decode()
     verdict = json.loads((output / 'adjudication.json').read_text())
     assert verdict['status'] == 'completed'
+    assert verdict['safe_to_use'] is verdict['coverage_sufficient'] is False
+    assert 'Caution' in verdict['summary'] and 'diagram.png' in verdict['coverage_reason']
+    assert verdict['metadata']['skipped_files'] == ['diagram.png']
     assert verdict['metadata']['supplied_files'] == ['SKILL.md', 'reference.md', 'run.py']
     assert verdict['metadata']['calls_attempted'] == verdict['metadata']['calls_succeeded'] == 2
     assert verdict['metadata']['token_usage'] == {'prompt_tokens': 200, 'completion_tokens': 60, 'total_tokens': 260}

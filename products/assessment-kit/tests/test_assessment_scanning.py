@@ -354,8 +354,8 @@ def test_adjudication_failure_is_explicit_and_preserves_native_report(
     assert result['safe_to_use'] is None
     assert result['coverage_sufficient'] is None
     assert result['findings'][0]['determination'] == 'not_adjudicated'
-    assert result['metadata']['calls_attempted'] == (0 if unavailable else 1)
-    assert len(gateway['calls']) == (0 if unavailable else 1)  # No retry or provider fallback.
+    attempts = 2 if failure in ('timeout', 'url-timeout') else 1
+    assert result['metadata']['calls_attempted'] == len(gateway['calls']) == (0 if unavailable else attempts)
     assert 'test-secret' not in path.read_text()
     if failure == 'truncated':
         assert 'output token limit' in result['summary']

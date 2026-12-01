@@ -18,7 +18,7 @@ Choose your path:
 
 Adjudication starts with `SKILL.md`, scanner evidence, and a listing of skill files. Findings are reviewed in batches of at most 20. For each batch the model can request additional UTF-8 files from that listing once, then must return its final review of that batch. Supplied files are retained as context for later batches. Unrequested supporting files are not independently reviewed. Even `safe_to_use: true` applies only to that scope and does not certify the package. A command can finish successfully while reporting confirmed problems, unresolved findings, or incomplete coverage.
 
-Default assessment sends skill contents to the configured model provider for scanning, followed by a separate adjudication request containing the full `SKILL.md`, scanner evidence, and file listing. An optional follow-up per batch supplies all requested file contents together. The kit does not execute the skill, follow its links, redact secrets, split the instructions into chunks, or truncate them. Review what you will send before assessing. Input that exceeds the gateway's context limit fails adjudication.
+Default assessment sends skill contents to the configured model provider for scanning, followed by a separate adjudication request containing the full `SKILL.md`, scanner evidence, and file listing. If a requested supporting file cannot be read as UTF-8, the follow-up names the skipped file and supplies the readable files. The review continues with insufficient coverage and cannot approve the skill. The kit does not execute the skill, follow its links, redact secrets, split the instructions into chunks, or truncate them. Review what you will send before assessing. Input that exceeds the gateway's context limit fails adjudication.
 
 ## Prerequisites
 
@@ -79,7 +79,7 @@ Keep the two JSON reports together. The log is diagnostic output; it is excluded
 
 The default `--timeout 600` allows ten minutes for the scanner and for each adjudication request. The scanner's internal workflow deadline defaults to 90% of this timeout (540 seconds). An explicit `SKILLSPECTOR_MAX_WORKFLOW_SECONDS` is preserved; keep it below the process timeout.
 
-Adjudication allows 32,768 completion tokens, including reasoning. Use `--max-completion-tokens` to select another allowance supported by your provider. `SKILLSPECTOR_REASONING_EFFORT`, when set, applies to both scanner and adjudicator. These settings do not change the model's advertised limits. Output exhaustion, request timeouts, and gateway HTTP errors remain failed assessments with a brief cause in the saved report and command output.
+Adjudication allows 32,768 completion tokens, including reasoning. Use `--max-completion-tokens` to select another allowance supported by your provider. `SKILLSPECTOR_REASONING_EFFORT`, when set, applies to both scanner and adjudicator. These settings do not change the model's advertised limits. On a timeout, dropped connection, or temporary gateway error, the kit retries the same request once unless the gateway asks it to wait longer than `--timeout`. If the request still fails, the report keeps completed batches and leaves safety unknown. Output exhaustion and invalid requests fail immediately.
 
 ## Summarize
 

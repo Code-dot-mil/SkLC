@@ -1,4 +1,5 @@
 import json
+from http.client import IncompleteRead
 
 from skill_assessment import assess
 from skill_assessment.cli import main
@@ -48,11 +49,13 @@ def test_each_batch_can_request_files_once_and_later_batches_receive_previous_fi
     scanner['report']['issues'] = findings(21)
     (skill / 'first.py').write_text('FIRST_BATCH_SOURCE')
     (skill / 'second.py').write_text('SECOND_BATCH_SOURCE')
-    gateway['responses'] = [{'request_files': ['first.py']}, verdict(1, 20), {'request_files': ['second.py']}]
+    gateway['responses'] = [{'request_files': ['first.py']}, verdict(1, 20),
+                            {'request_files': ['second.py']}, IncompleteRead(b'')]
     output = tmp_path / 'reports'
     assess(skill, output)
 
-    assert len(gateway['calls']) == 4
+    assert len(gateway['calls']) == 5
+    assert gateway['calls'][3].data == gateway['calls'][4].data
     third = json.loads(gateway['calls'][2].data)
     evidence = json.loads(third['messages'][1]['content'])
     assert evidence['additional_files_with_line_numbers'] == {'first.py': '1: FIRST_BATCH_SOURCE'}
@@ -60,6 +63,7 @@ def test_each_batch_can_request_files_once_and_later_batches_receive_previous_fi
     assert json.loads(final['messages'][-1]['content'])['files'] == {'second.py': '1: SECOND_BATCH_SOURCE'}
     saved = json.loads((output / 'adjudication.json').read_text())
     assert saved['metadata']['supplied_files'] == ['SKILL.md', 'first.py', 'second.py']
+    assert saved['metadata']['calls_attempted'] == 5 and saved['metadata']['calls_succeeded'] == 4
     assert saved['metadata']['batches_completed'] == 2
 
 

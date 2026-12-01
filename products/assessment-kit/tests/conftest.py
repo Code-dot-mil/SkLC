@@ -43,7 +43,10 @@ def gateway(monkeypatch):
         result.update(state["overrides"])
         content = state.get("content", json.dumps(result))
         if state.get("responses"):
-            content = json.dumps(state["responses"].pop(0))
+            scripted = state["responses"].pop(0)
+            if isinstance(scripted, Exception):
+                raise scripted
+            content = json.dumps(scripted)
         response = {"model": "served-model", "choices": [{"finish_reason": state["finish_reason"],
                                                           "message": {"content": content}}]}
         if "usage" in state:

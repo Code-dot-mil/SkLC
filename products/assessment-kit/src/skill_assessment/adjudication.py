@@ -5,6 +5,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from importlib.resources import files
@@ -308,11 +309,16 @@ def adjudicate_report(
                 metadata["batches_completed"] = len(verdicts)
             result = {
                 "safe_to_use": all(v["safe_to_use"] for v in verdicts),
-                "summary": "\n".join(dict.fromkeys(v["summary"] for v in verdicts)),
+                "summary": verdicts[0]["summary"],
                 "coverage_sufficient": all(v["coverage_sufficient"] for v in verdicts),
                 "coverage_reason": "\n".join(dict.fromkeys(v["coverage_reason"] for v in verdicts)),
                 "findings": [finding for verdict in verdicts for finding in verdict["findings"]],
             }
+            if len(verdicts) > 1:
+                counts = Counter(finding["determination"] for finding in result["findings"])
+                decision = "Safe to use in the reviewed scope." if result["safe_to_use"] else "Caution recommended."
+                result["summary"] = (f"{decision} {counts['true_positive']} confirmed, "
+                                     f"{counts['uncertain']} unresolved, {counts['false_positive']} ruled out.")
             validate_verdict(result, issues)
             status = "completed"
         except ConfigurationUnavailable as exc:

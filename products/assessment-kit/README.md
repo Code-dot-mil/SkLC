@@ -125,7 +125,7 @@ After changing a skill, repeat `assess` and `summarize`. By default, every invoc
 uv run --no-project skill-assessment assess --skill ./my-skill --output-dir ./reports --if-changed
 ```
 
-Reuse requires matching JSON reports and the package hash, successful scanning in the requested mode, and completed adjudication (`not_performed` for static-only). Diagnostics are optional. Coverage limitations can remain advisory; malformed, failed, missing, or mismatched reports trigger a new scan. The scanner must still be on `PATH` even for reuse; if absent, `assess` exits with `3` before creating files.
+`--if-changed` reuses a successful assessment when the skill content, scan mode, and coverage-enforcement setting are unchanged. Otherwise, it runs a new assessment.
 
 Successful runs replace the three output files and keep no history. Copy earlier pairs elsewhere if needed. Assessment is prepared in a separate sibling directory; a scanning or adjudication failure preserves current reports and identifies the directory with retained diagnostics and available outputs. Current reports may therefore describe an earlier successful run. Successful replacement happens one file at a time rather than as a transaction; other output-directory files and skill inputs remain unchanged.
 
@@ -136,6 +136,12 @@ Successful runs replace the three output files and keep no history. Copy earlier
 `--scan-mode llm-assisted` is the default. `--scan-mode static-only` runs the scanner without model analysis or adjudication; findings remain unresolved and the adjudication report has `status: not_performed` with unknown safety and coverage judgments. Static-only results are useful for diagnostics but do not qualify for exchange-site generation. A failed LLM-assisted run never switches modes automatically.
 
 Set `--timeout SECONDS` to change the ten-minute limit for each scanner or adjudication request. The scanner workflow deadline remains shorter unless explicitly overridden.
+
+### Coverage enforcement
+
+Coverage is informational by default. `--enforce-coverage` requires sufficient adjudication coverage for a safe verdict; `--no-enforce-coverage` disables it.
+
+> **Warning:** Coverage enforcement can turn false coverage gaps into unsafe verdicts: SkillSpector treats slash-separated text such as `N/A`, `README/API`, and `authn/authz` as missing paths (`reference_resolution` / `reference_unresolved`: “A local path-like reference could not be resolved unambiguously.”).
 
 ### Shorten the source path
 
@@ -153,7 +159,7 @@ Rewriting happens after scanning and before adjudication, including usable retai
 
 The packaged [system prompt](https://github.com/Code-dot-mil/SkLC/blob/main/products/assessment-kit/src/skill_assessment/prompts/adjudicate.md) instructs the model to treat skill text and scanner output as evidence. Each finding receives a true-positive, false-positive, or uncertain determination with a reason. Confidence scores, scanner tags, and coverage diagnostics inform the review without establishing safety by themselves.
 
-The kit validates finding order and identity and checks that the safety judgment agrees with the findings and coverage judgment. Each request contains only its batch of findings, with original finding indices and shared scanner coverage facts. The kit assembles one adjudication in original order and combines safety and coverage judgments conservatively, without another model call. A failed batch preserves earlier validated determinations in the artifact but leaves the overall adjudication incomplete. Reports include scope, status, supplied file paths, provider/model, creation time, duration, call counts, and combined token usage when available. Unknown token usage is null; credentials and endpoint URLs are excluded.
+The kit validates finding order and identity and checks that the safety judgment agrees with the findings. Each request contains only its batch of findings, with original finding indices and shared scanner coverage facts. The kit assembles one adjudication in original order and combines safety and coverage judgments conservatively, without another model call. A failed batch preserves earlier validated determinations in the artifact but leaves the overall adjudication incomplete. Reports include scope, status, supplied file paths, provider/model, creation time, duration, call counts, and combined token usage when available. Unknown token usage is null; credentials and endpoint URLs are excluded.
 
 Partial scanner coverage can still produce current reports when execution succeeds in the requested mode and adjudication completes. Missing configuration yields `status: unavailable`; a failed request or invalid response yields `status: failed`. Both leave safety and coverage unknown and findings `not_adjudicated`. Readable scanner failure reports are retained when available. Static-only failures retain `status: not_performed`; readable findings are kept, otherwise the list is empty. Static-only provider/model/usage fields are null, and call counts and duration are zero.
 

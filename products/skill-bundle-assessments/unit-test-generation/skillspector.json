@@ -2,7 +2,7 @@
   "skill": {
     "name": "unit-test-generation",
     "source": "products/skill-bundle/unit-test-generation",
-    "scanned_at": "2026-11-06T18:47:29.391629+00:00"
+    "scanned_at": "2026-11-11T19:48:00.181731+00:00"
   },
   "risk_assessment": {
     "score": 0,
@@ -16,7 +16,7 @@
       "type": "markdown",
       "lines": 73,
       "executable": false,
-      "size_bytes": 2828,
+      "size_bytes": 2838,
       "source_url": null,
       "source_identity": null,
       "source_digest": null
@@ -40,11 +40,11 @@
         "model": "gpt-5.4-2026-03-05",
         "model_source": "provider_response",
         "usage_source": "provider_response",
-        "prompt_tokens": 2147,
+        "prompt_tokens": 2152,
         "completion_tokens": 14,
         "cached_tokens": 0,
         "reasoning_tokens": 0,
-        "total_tokens": 2161
+        "total_tokens": 2166
       },
       {
         "node": "semantic_quality_policy",
@@ -53,11 +53,11 @@
         "model": "gpt-5.4-2026-03-05",
         "model_source": "provider_response",
         "usage_source": "provider_response",
-        "prompt_tokens": 2219,
+        "prompt_tokens": 2224,
         "completion_tokens": 14,
-        "cached_tokens": 1152,
+        "cached_tokens": 0,
         "reasoning_tokens": 0,
-        "total_tokens": 2233
+        "total_tokens": 2238
       },
       {
         "node": "semantic_security_discovery",
@@ -66,11 +66,11 @@
         "model": "gpt-5.4-2026-03-05",
         "model_source": "provider_response",
         "usage_source": "provider_response",
-        "prompt_tokens": 1751,
+        "prompt_tokens": 1756,
         "completion_tokens": 14,
         "cached_tokens": 0,
         "reasoning_tokens": 0,
-        "total_tokens": 1765
+        "total_tokens": 1770
       }
     ],
     "filtering_mode": "heuristic",

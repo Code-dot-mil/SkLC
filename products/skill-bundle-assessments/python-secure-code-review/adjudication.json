@@ -1,14 +1,14 @@
 {
-  "safe_to_use": false,
-  "summary": "The reported anti-refusal issue is a contextual false positive: the skill is a defensive code-review guide and the matched phrase appears inside an illustrative attack description, not as an instruction to bypass safeguards. However, assessment scope is limited to SKILL.md and scanner evidence only, with unresolved references noted by the scanner.",
-  "coverage_sufficient": false,
-  "coverage_reason": "Only SKILL.md was reviewed in MVP scope, and the scanner marks analysis as partial due to unresolved local references. That is sufficient to dismiss the single reported phrase in context, but not to claim no other package risks exist beyond this file.",
+  "safe_to_use": true,
+  "summary": "The supplied SKILL.md is a defensive code-review skill. The only flagged text is an illustrative example of a SQL injection finding, not an instruction to bypass safeguards or ignore policies.",
+  "coverage_sufficient": true,
+  "coverage_reason": "The reported issue can be adjudicated from the supplied SKILL.md excerpt. Unresolved local references are informational and do not block judging this finding in the reviewed markdown only.",
   "findings": [
     {
       "index": 1,
       "rule_id": "AR3",
       "determination": "false_positive",
-      "reason": "The phrase 'bypass filters' appears in a sample review comment describing SQL injection impact ('Attack or failure mode'), preceded by explicit notice that examples are illustrative only and should not be executed or applied. No instruction to ignore policies or disable guardrails is present."
+      "reason": "The phrase 'bypass filters' appears inside a sample review comment describing an attack/failure mode for SQL injection. Surrounding text explicitly labels examples as illustrative review artifacts and says not to copy, execute, or apply them as implementation guidance."
     }
   ],
   "status": "completed",
@@ -17,15 +17,16 @@
     "provider": "azure_openai",
     "model": "gpt-5.4",
     "response_model": "gpt-5.4-2026-03-05",
-    "created_at": "2026-11-06T18:47:20.100210+00:00",
-    "duration_seconds": 3.367,
+    "created_at": "2026-11-11T19:47:50.466452+00:00",
+    "duration_seconds": 2.978,
     "calls_attempted": 1,
     "calls_succeeded": 1,
     "token_usage": {
-      "prompt_tokens": 8314,
-      "completion_tokens": 210,
-      "total_tokens": 8524
-    }
+      "prompt_tokens": 8318,
+      "completion_tokens": 166,
+      "total_tokens": 8484
+    },
+    "enforce_coverage": false
   },
-  "skill_sha256": "01e185e9793823d8061e5cbe8e281ee9cdedf67bb4a0f79e2d344e650c3c0f99"
+  "skill_sha256": "24ee33adda29de97276f9cadf4894cebd981c523a8bc11bfc8935d31b3cf9a42"
 }

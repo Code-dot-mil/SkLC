@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import sys
@@ -22,12 +23,14 @@ SKILL_FLAG = "--skill"
 TIMEOUT_FLAG = "--timeout"
 MAX_COMPLETION_TOKENS_FLAG = "--max-completion-tokens"
 BASE_DIR_ENV = "SKILL_ASSESSMENT_BASE_DIR"
+DEFAULT_ENFORCE_COVERAGE = False
 
 
 def assess_skill(
     skill: Path, output_dir: Path, *, static_only: bool = False, timeout: int = DEFAULT_TIMEOUT_SECONDS,
     if_changed: bool = False,
     base_dir: Path | None = None, max_completion_tokens: int = DEFAULT_MAX_COMPLETION_TOKENS,
+    enforce_coverage: bool = DEFAULT_ENFORCE_COVERAGE,
 ) -> Path:
     """Replace the current reports only after a successful staged assessment."""
     if timeout <= 0 or max_completion_tokens <= 0:
@@ -39,7 +42,8 @@ def assess_skill(
     digest = skill_digest(skill)
     current = if_changed and is_current_assessment(output_dir, digest, static_only=static_only)
     if current and not static_only:
-        current = json.loads((output_dir / "adjudication.json").read_text())["scope"] == SCOPE
+        prior = json.loads((output_dir / "adjudication.json").read_text(encoding="utf-8"))
+        current = prior["scope"] == SCOPE and prior["metadata"].get("enforce_coverage") is enforce_coverage
     if current:
         require_scanner()
         if base_dir is not None:
@@ -52,6 +56,11 @@ def assess_skill(
         raise ScanError("Skill changed during assessment; reports were not promoted.", report.parent)
     adjudication_path = report.with_name("adjudication.json")
     adjudication = json.loads(adjudication_path.read_text(encoding="utf-8"))
+    if not static_only:
+        adjudication["metadata"]["enforce_coverage"] = enforce_coverage
+        if enforce_coverage and adjudication["safe_to_use"] and not adjudication["coverage_sufficient"]:
+            adjudication["safe_to_use"] = False
+            adjudication["summary"] = "Caution recommended. Required review coverage was insufficient."
     adjudication["skill_sha256"] = digest
     adjudication_path.write_text(json.dumps(adjudication, indent=2) + "\n", encoding="utf-8")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -68,6 +77,9 @@ def register(subparsers) -> None:
     parser.add_argument("--base-dir", type=Path, default=os.environ.get(BASE_DIR_ENV),
                         help=f"Strip the native source prefix (default: {BASE_DIR_ENV}).")
     parser.add_argument("--scan-mode", choices=("llm-assisted", "static-only"), default="llm-assisted")
+    parser.add_argument("--enforce-coverage", action=argparse.BooleanOptionalAction,
+                        default=DEFAULT_ENFORCE_COVERAGE,
+                        help="Require sufficient adjudication coverage for a safe verdict (default: %(default)s).")
     parser.add_argument("--if-changed", action="store_true", help="Skip matching successful reports in this scan mode.")
     parser.add_argument(TIMEOUT_FLAG, dest="timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS, metavar="SECONDS",
                         help=f"Timeout for each scanner or adjudication request (default: {DEFAULT_TIMEOUT_SECONDS}).")
@@ -89,7 +101,8 @@ def run(args) -> int:
         assessment = assess_skill(args.skill[0], args.output_dir,
                                   static_only=args.scan_mode == "static-only", timeout=args.timeout,
                                   if_changed=args.if_changed, base_dir=args.base_dir,
-                                  max_completion_tokens=args.max_completion_tokens)
+                                  max_completion_tokens=args.max_completion_tokens,
+                                  enforce_coverage=args.enforce_coverage)
     except ScanError as exc:
         print(str(exc), file=sys.stderr)
         if isinstance(exc, WorkflowTimeoutError):

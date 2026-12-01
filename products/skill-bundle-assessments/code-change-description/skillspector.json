@@ -2,7 +2,7 @@
   "skill": {
     "name": "code-change-description",
     "source": "products/skill-bundle/code-change-description",
-    "scanned_at": "2026-11-06T18:46:57.276770+00:00"
+    "scanned_at": "2026-11-11T19:47:27.713456+00:00"
   },
   "risk_assessment": {
     "score": 0,
@@ -16,7 +16,7 @@
       "type": "markdown",
       "lines": 162,
       "executable": false,
-      "size_bytes": 6159,
+      "size_bytes": 6169,
       "source_url": null,
       "source_identity": null,
       "source_digest": null
@@ -40,11 +40,11 @@
         "model": "gpt-5.4-2026-03-05",
         "model_source": "provider_response",
         "usage_source": "provider_response",
-        "prompt_tokens": 3187,
+        "prompt_tokens": 3192,
         "completion_tokens": 14,
-        "cached_tokens": 3072,
+        "cached_tokens": 0,
         "reasoning_tokens": 0,
-        "total_tokens": 3201
+        "total_tokens": 3206
       },
       {
         "node": "semantic_quality_policy",
@@ -53,11 +53,11 @@
         "model": "gpt-5.4-2026-03-05",
         "model_source": "provider_response",
         "usage_source": "provider_response",
-        "prompt_tokens": 3253,
+        "prompt_tokens": 3258,
         "completion_tokens": 14,
-        "cached_tokens": 1152,
+        "cached_tokens": 1280,
         "reasoning_tokens": 0,
-        "total_tokens": 3267
+        "total_tokens": 3272
       },
       {
         "node": "semantic_security_discovery",
@@ -66,11 +66,11 @@
         "model": "gpt-5.4-2026-03-05",
         "model_source": "provider_response",
         "usage_source": "provider_response",
-        "prompt_tokens": 2785,
+        "prompt_tokens": 2790,
         "completion_tokens": 14,
         "cached_tokens": 0,
         "reasoning_tokens": 0,
-        "total_tokens": 2799
+        "total_tokens": 2804
       }
     ],
     "filtering_mode": "heuristic",

@@ -2,7 +2,7 @@
   "skill": {
     "name": "inline-documentation",
     "source": "products/skill-bundle/inline-documentation",
-    "scanned_at": "2026-11-06T18:47:06.479403+00:00"
+    "scanned_at": "2026-11-11T19:47:36.619300+00:00"
   },
   "risk_assessment": {
     "score": 0,
@@ -42,7 +42,7 @@
         "usage_source": "provider_response",
         "prompt_tokens": 2713,
         "completion_tokens": 14,
-        "cached_tokens": 2560,
+        "cached_tokens": 0,
         "reasoning_tokens": 0,
         "total_tokens": 2727
       },
@@ -55,7 +55,7 @@
         "usage_source": "provider_response",
         "prompt_tokens": 2778,
         "completion_tokens": 14,
-        "cached_tokens": 2560,
+        "cached_tokens": 1152,
         "reasoning_tokens": 0,
         "total_tokens": 2792
       },

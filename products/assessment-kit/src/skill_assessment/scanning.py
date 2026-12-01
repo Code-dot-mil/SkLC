@@ -120,7 +120,7 @@ def scan_skill(
     )
     validate_assessment_report(report, report_dir, static_only=static_only)
     if not static_only and adjudication["status"] != "completed":
-        raise IncompleteScanError(f"Adjudication {adjudication['status']}: {adjudication['summary']}", report_dir)
+        raise IncompleteScanError(f"Adjudication {adjudication['status']}: {adjudication['coverage_reason']}", report_dir)
     return report_path
 
 

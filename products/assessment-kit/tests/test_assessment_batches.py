@@ -3,7 +3,6 @@ from http.client import IncompleteRead
 
 from skill_assessment import assess
 from skill_assessment.cli import main
-from skill_assessment.errors import IncompleteScanError
 
 
 def findings(count):
@@ -81,14 +80,13 @@ def test_bad_later_batch_preserves_validated_findings_without_completing_assessm
     first['findings'][1]['determination'] = 'uncertain'
     gateway['responses'] = [first, verdict(1, 20)]  # Second batch incorrectly resets indices.
     output = tmp_path / 'reports'
-    try:
-        assess(skill, output)
-    except IncompleteScanError as error:
-        assert 'Finding identity mismatch' in str(error)
-        retained = error.report_dir
-        saved = json.loads((retained / 'adjudication.json').read_text())
-    else:
-        raise AssertionError('Mismatched finding identities were accepted')
+    assert main(['assess', '--skill', str(skill), '--output-dir', str(output)]) == 3
+    diagnostic = capsys.readouterr()
+    assert 'Finding identity mismatch' in diagnostic.err
+    assert first['summary'] not in diagnostic.err + diagnostic.out
+    report_path, = tmp_path.glob('*/adjudication.json')
+    retained = report_path.parent
+    saved = json.loads(report_path.read_text())
     assert not output.exists()
     assert len(gateway['calls']) == 2
     assert saved['status'] == 'failed'

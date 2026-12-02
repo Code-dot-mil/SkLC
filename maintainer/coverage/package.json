@@ -1,0 +1,11 @@
+{
+  "name": "sklc-node-coverage",
+  "private": true,
+  "scripts": {
+    "test": "cd ../../products/deployment-kit/operator/site && c8 --config ../../../../maintainer/coverage/c8.json npm test",
+    "summary": "cd ../../products/deployment-kit/operator/site && c8 report --config ../../../../maintainer/coverage/c8.json --reporter=text-summary"
+  },
+  "devDependencies": {
+    "c8": "12.0.0"
+  }
+}

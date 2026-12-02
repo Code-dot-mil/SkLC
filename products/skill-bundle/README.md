@@ -27,13 +27,13 @@ Replace `python-secure-code-review` with another name from the list to choose a 
 
 Start a fresh agent session in that workspace and confirm the installed skill appears in its available-skills list. Try a small task, for example: “Use python-secure-code-review to review the Python changes in this branch.” Review the result before relying on it.
 
-These commands install from the repository's default branch, which can differ from a published release and its assessment evidence. To install from v1.2.0 or a later release with the same bundle directory, replace `Code-dot-mil/SkLC` with `https://github.com/Code-dot-mil/SkLC/tree/<release-tag>/products/skill-bundle` and substitute the exact release tag. For v1.0.0 and v1.1.0, use the [release ZIP](#released-product).
+These commands install from the repository's default branch, which can differ from a published release and its assessment evidence. To install from a release that uses the current bundle layout, replace `Code-dot-mil/SkLC` with `https://github.com/Code-dot-mil/SkLC/tree/<release-tag>/products/skill-bundle` and substitute the exact release tag.
 
 Installation does not download assessment reports or run an assessment. For released contents, read the assessment from the matching release. Assessment evidence applies to the exact contents that were reviewed.
 
 ## Released product
 
-Download `skill-bundle-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). For v1.0.0 and v1.1.0, download `skill-catalog-1.0.0.zip` or `skill-catalog-1.1.0.zip` and substitute that filename in the commands below. Expand the asset details to see its `sha256:` digest. Run the command for your operating system in the download folder, replacing `<version>` with the downloaded version.
+Download `skill-bundle-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). If you're using an older release, follow the README included in its ZIP. Expand the asset details to see its `sha256:` digest. Run the command for your operating system in the download folder, replacing `<version>` with the downloaded version.
 
 On Linux, use:
 
@@ -69,7 +69,7 @@ Expand-Archive -LiteralPath "skill-bundle-<version>.zip" -DestinationPath "skill
 
 Copy the complete skill folders from `skill-bundle/skills/` to the location your agent uses. For example, some agents load skills from `.agents/skills/` at the top level of the project repository. If you use a project-level location, your team can review and version the installed skills with the project. Keep supporting files with each skill and compare any existing same-named folders before replacing them. Start a fresh agent session and confirm the skills appear in its available-skills list.
 
-To read assessment results, follow the [assessment results guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/skill-bundle-assessments/README.md) and use reports from the same release. The v1.1.0 assessment ZIP is named `skill-catalog-assessments-1.1.0.zip`. The v1.0.0 release has no separate assessment ZIP.
+For the current release, use the [assessment results guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/skill-bundle-assessments/README.md) to read reports that match your bundle.
 
 ## CI artifact
 

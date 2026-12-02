@@ -1,0 +1,6 @@
+{
+  "all": true,
+  "include": ["src/lib/**/*.mjs", "scripts/**/*.mjs"],
+  "reports-dir": "../../../../coverage/node",
+  "reporter": ["text", "html", "lcovonly", "json-summary"]
+}

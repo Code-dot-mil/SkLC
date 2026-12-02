@@ -12,7 +12,9 @@ dependencies = [
 test = [
   "coverage>=7.17.3",
   "pytest>=9.2.0",
-  "ruff>=0.17.5",
+  "ruff>=0.17.6",
+  "pygit2>=1.21.0",
+  "pygithub>=2.10.0",
 ]
 
 [tool.uv]
@@ -35,7 +37,7 @@ select = ["E", "F", "I", "UP", "B"]
 
 [dependency-groups]
 lint = [
-    "gitlab-ci-verify-bin>=2.11.14",
+    "gitlab-ci-verify-bin>=2.12.0",
 ]
 release = [
     "pygit2>=1.21.0",

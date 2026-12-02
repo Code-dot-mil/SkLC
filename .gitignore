@@ -21,4 +21,4 @@ scanner.log
 # Test coverage reports.
 .coverage*
 /coverage/
-products/deployment-kit/operator/site/coverage/
+/maintainer/coverage/node_modules/

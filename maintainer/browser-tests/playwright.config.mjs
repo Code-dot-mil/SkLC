@@ -14,7 +14,7 @@ const mounts = [
 const url = mount => `http://127.0.0.1:${mount.port}${mount.path}`;
 
 export default defineConfig({
-  testDir: "./tests/e2e",
+  testDir: "./tests",
   workers: 1,
   globalTimeout: 180_000,
   use: { trace: "retain-on-failure" },

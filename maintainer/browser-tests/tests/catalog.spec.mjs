@@ -35,12 +35,17 @@ test("find a skill, read its evidence and download its package", async ({ page, 
   const skillId = await firstSkill.innerText();
   const initialCount = await skills.count();
   const search = page.getByRole("textbox", { name: "Search" });
+  // The catalog renders before React attaches the search handler.
+  await expect(page.locator("astro-island:not([ssr])").filter({ has: search })).toHaveCount(1);
+  const unrelatedSkill = skills.filter({ hasNotText: skillId }).first().getByRole("heading").getByRole("link");
+  const unrelatedId = await unrelatedSkill.innerText();
   await search.fill("sklc-e2e-no-such-skill-73c92e1a");
   await expect(skills).toHaveCount(0);
   await search.fill("");
   await expect(skills).toHaveCount(initialCount);
   await search.fill(skillId);
-  await page.getByRole("link", { name: skillId, exact: true }).click();
+  await expect(skills.getByRole("link", { name: unrelatedId, exact: true })).toHaveCount(0);
+  await skills.getByRole("link", { name: skillId, exact: true }).click();
   await expect(page.locator("header").getByRole("heading", { level: 1, name: skillId, exact: true })).toBeVisible();
   const instructions = page.getByRole("tabpanel", { name: "Instructions", exact: true }).locator(".markdown-body");
   await expect(instructions).toBeVisible();

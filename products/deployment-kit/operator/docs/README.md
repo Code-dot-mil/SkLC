@@ -76,7 +76,7 @@ For ongoing skill additions and changes, we recommend human MR approval before m
 
 ## 3. Prepare the assessment image
 
-Follow the [assessment image guide](../containers/assessment/README.md) to build for the runner's architecture, check `skillspector --version`, publish the image, and record its digest. The image must provide Python 3.12+, pip, Git, and SkillSpector `>=2.10,<3` on `PATH` (2.10.0 is tested with the supplied image).
+Follow the [assessment image guide](../containers/assessment/README.md) to build for the runner's architecture, check `skillspector --version`, publish the image, and record its digest. The image must provide Python 3.12+, pip, Git, and SkillSpector `>=2.11.2,<3` on `PATH` (2.11.2 is tested with the supplied image).
 
 The supplied image runs as a nonroot user. The runner must make its checkout writable to that user so the jobs can install the kit and write reports.
 

@@ -1,5 +1,7 @@
 # SkLC
 
+> **RC · Release candidate.** Available for sponsor evaluation and feedback. Wait for release approval before using SkLC or the bundled skills in production.
+
 The Skill Lifecycle (SkLC) project provides tools to assess **agent skills**, investigate potential problems, and share skills alongside their assessment evidence.
 
 An **AI agent** is an AI application that can carry out tasks using instructions and tools. A **skill** gives an agent reusable instructions for a particular task. For example, a team could write a skill to help an agent check a document against a checklist, so people do not have to explain the same process each time.
@@ -29,7 +31,13 @@ See [Architecture](docs/architecture.md) for how the downloads fit together.
 
 ## Using the skill bundle
 
-Use the bundle to install the supplied skills in a compatible agent. The [bundle installation guide](products/skill-bundle/README.md) lists the included skills and explains how to install them. Using the bundle requires neither a hosted exchange nor assessment tooling.
+The [bundle installation guide](products/skill-bundle/README.md) lists the supplied skills and explains how to install them in a compatible agent. For a quick start with Node.js 22.20.0 or newer, npm, and Git, run this from the workspace where you want to use the skill:
+
+```sh
+npx skills@1.9.0 add Code-dot-mil/SkLC --skill python-secure-code-review
+```
+
+This command installs from the default branch. The guide covers [choosing a release or installing from ZIP](products/skill-bundle/README.md#released-product). You can use the installed skill without setting up an exchange or assessment tools.
 
 ## Using the assessment kit
 
@@ -37,7 +45,7 @@ The assessment kit helps an author investigate potential problems before using o
 
 The kit produces a scanner report and an adjudication report. Its `summarize` command turns that pair into a readable account of confirmed problems to address, findings that still need investigation, alerts dismissed after contextual review (judged to be false positives), and review limitations. After revising a skill, assess it again to check the new content. See the [assessment guide](products/assessment-kit/README.md) for prerequisites, commands, and result interpretation.
 
-An assessment is evidence for a human decision, not a safety certificate. The kit passes the whole skill folder to SkillSpector. The scanner report shows what it covered. The adjudication model reads `SKILL.md` and the scanner report, which can include evidence about supporting files. A successful command can still report problems or incomplete coverage. Read the [review scope](products/assessment-kit/README.md#review-scope) before relying on a judgment.
+An assessment is evidence for a human decision, not a safety certificate. The kit passes the whole skill folder to SkillSpector. The scanner report shows what it covered. Adjudication starts with `SKILL.md`, scanner evidence, and a list of skill files. The model can request supporting files relevant to the findings. Direct review of supporting files is limited to those it requests. A successful command can still report problems or incomplete coverage. Read the [review scope](products/assessment-kit/README.md#review-scope) before relying on a judgment.
 
 ## Share skills through an exchange
 

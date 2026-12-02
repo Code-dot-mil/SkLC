@@ -301,14 +301,14 @@ wheels = [
 
 [[package]]
 name = "gitlab-ci-verify-bin"
-version = "2.11.15"
+version = "2.12.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d2/94/e026cc4aeadadd299f0d4fd7eb851a69558a58a797deea300d775180b249/gitlab_ci_verify_bin-2.11.15-py3-none-macosx_10_9_x86_64.whl", hash = "sha256:1789cfc056a1d743fbd34835b24aa3282d2e229d28c88cb2902542a561686186", size = 14925639, upload-time = "2026-11-18T14:08:33.216Z" },
-    { url = "https://files.pythonhosted.org/packages/4b/4f/050732d0fdbfdd87946bc9a9d757ebeee0cc0380b904f6c51ab3f5e00250/gitlab_ci_verify_bin-2.11.15-py3-none-macosx_11_0_arm64.whl", hash = "sha256:287a6cc30ba10304bb67e82cae8c9a5ed78c0f3a573831a38eb3e57e3bc685b8", size = 19284984, upload-time = "2026-11-18T14:08:35.882Z" },
-    { url = "https://files.pythonhosted.org/packages/7d/28/1a7b42601b473e5076cdb02dfb7e7c9a84dcec10150b8d5ed4bd7c61f09a/gitlab_ci_verify_bin-2.11.15-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl", hash = "sha256:cf2062c1464ae01254bb7fd9b58b902afe8ad6196a3539f6e121bc4c7279ae43", size = 11680328, upload-time = "2026-11-18T14:08:37.86Z" },
-    { url = "https://files.pythonhosted.org/packages/66/66/ea0d2171dd95eac2bf100a9bc8193811f7a41c0014fe4ae476ccb8a54c2a/gitlab_ci_verify_bin-2.11.15-py3-none-musllinux_1_1_x86_64.whl", hash = "sha256:451e5ac1a321b0dee775837020ac05e2af072a6c67c8394b0a5049638297c3dc", size = 11680321, upload-time = "2026-11-18T14:08:40.076Z" },
-    { url = "https://files.pythonhosted.org/packages/f9/fe/13d392d952967c5acb02b75800207bb4273bb0162ac1945da3bc1f672e8f/gitlab_ci_verify_bin-2.11.15-py3-none-win_amd64.whl", hash = "sha256:fbd145d17b6c8b6bac9a79a24c1f93328b44aae9ca50ea47f849f7ff0e10ceea", size = 9850005, upload-time = "2026-11-18T14:08:41.775Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/e9/bffffb2687fbefd1d27fe77615688336cffb0caf21c273a2074e500c2152/gitlab_ci_verify_bin-2.12.0-py3-none-macosx_10_9_x86_64.whl", hash = "sha256:b4d62b49516af146e790138cdcb2f7b75e6f5282c63bb11e61e6f0fe06645c8d", size = 14925620, upload-time = "2026-11-23T15:35:36.439Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/b7/d241eb2af8aea0034125c651b4dba681e619eac5e140a3b6980878ca2536/gitlab_ci_verify_bin-2.12.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:a86982382a30ac493766becade5df96f732ee6e636e4457d0d9f0075ba811579", size = 19284669, upload-time = "2026-11-23T15:35:38.592Z" },
+    { url = "https://files.pythonhosted.org/packages/24/0e/bbfe8171f547f12a279bf7e7ff772973c62b948990fa6986717144a9c1c6/gitlab_ci_verify_bin-2.12.0-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl", hash = "sha256:328a84c680faa13fca145a9992a09630c90a332587292462dcf276b73075a3fe", size = 11680790, upload-time = "2026-11-23T15:35:40.761Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/89/553a2a1f378d55f5842b2808bb430fd47c3d8462bbdbd3c71eb2ed614d8a/gitlab_ci_verify_bin-2.12.0-py3-none-musllinux_1_1_x86_64.whl", hash = "sha256:300d2eb1199b36735e32a41e9af5b9facaa594936c02d937d47921e1b29e1086", size = 11680783, upload-time = "2026-11-23T15:35:42.507Z" },
+    { url = "https://files.pythonhosted.org/packages/76/24/ddde44152a374fdbf1e9cdb4ca053ac42f6f3eb8a0c8187c893c08baa3c5/gitlab_ci_verify_bin-2.12.0-py3-none-win_amd64.whl", hash = "sha256:4ba9e82ce9cd155f601ed65a4ca46346f7e1f69bb347a3ed61826778833f9975", size = 9850549, upload-time = "2026-11-23T15:35:44.169Z" },
 ]
 
 [[package]]
@@ -691,7 +691,7 @@ requires-dist = [
 provides-extras = ["test"]
 
 [package.metadata.requires-dev]
-lint = [{ name = "gitlab-ci-verify-bin", specifier = ">=2.11.15" }]
+lint = [{ name = "gitlab-ci-verify-bin", specifier = ">=2.12.0" }]
 release = [
     { name = "pygit2", specifier = ">=1.21.0" },
     { name = "pygithub", specifier = ">=2.10.0" },

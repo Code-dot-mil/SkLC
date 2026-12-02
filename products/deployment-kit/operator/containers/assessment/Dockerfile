@@ -11,7 +11,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates git \
     && rm -rf /var/lib/apt/lists/*
 
-# Official NVIDIA v2.10.0 source. Require binary dependency wheels so the
+# Official NVIDIA v2.11.2 source. Require binary dependency wheels so the
 # runtime needs no compiler toolchain; the scanner itself is pure Python.
 RUN --mount=type=secret,id=build_ca_bundle,target=/run/secrets/build-ca-bundle \
     if [ -e /run/secrets/build-ca-bundle ]; then \
@@ -21,9 +21,9 @@ RUN --mount=type=secret,id=build_ca_bundle,target=/run/secrets/build-ca-bundle \
     fi \
     && python -m pip install --only-binary=:all: --upgrade pip==26.2.1 \
     && python -m pip install --only-binary=:all: \
-        'skillspector @ git+https://github.com/NVIDIA/SkillSpector.git@e29b16d305b0e738e3d4b952ba102f5522a6f084' \
+        'skillspector @ git+https://github.com/NVIDIA/SkillSpector.git@69dcdfb74487d361ba4c811d088cfdea2ff3a9dc' \
     && python -m pip check \
-    && python -c "from importlib.metadata import version; assert version('skillspector') == '2.10.0'" \
+    && python -c "from importlib.metadata import version; assert version('skillspector') == '2.11.2'" \
     && skillspector --version
 
 RUN groupadd --gid 10001 assessor \

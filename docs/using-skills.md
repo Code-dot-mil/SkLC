@@ -25,13 +25,13 @@ The supplied skills cover Python code review, unit tests, inline documentation, 
 
 An assessment looks for potential problems in the skill's instructions. On the skill’s detail page, open **Assessment Evidence** to read the findings and the review's limitations. A confirmed finding is a problem the review supports; an unresolved finding still needs investigation. A false positive is an alert the contextual review dismissed. Missing or incomplete coverage means some questions remain unanswered.
 
-An assessment helps you decide what needs attention. It does not guarantee that a skill is suitable for your task or that its results will be correct. SkLC's contextual review examines the main instruction file and scanner evidence; it does not independently review supporting files. Ask the author or your team's reviewer about concerns you cannot evaluate yourself.
+An assessment helps you decide what needs attention. It does not guarantee that a skill is suitable for your task or that its results will be correct. SkLC's contextual review starts with the main instruction file, scanner evidence, and a list of skill files. The model can request supporting files to investigate findings. Direct review of supporting files is limited to those it requests. Ask the author or your team's reviewer about concerns you cannot evaluate yourself.
 
 To get the supplied reports and open a skill’s summary, follow the [assessment results guide](../products/skill-bundle-assessments/README.md). To scan your own skill, follow the [assessment kit guide](../products/assessment-kit/README.md).
 
 ## Install and try a task
 
-On the exchange, open the skill's detail page, select **Download skill package**, and extract the ZIP. Once you have chosen a suitable skill and compatible agent, follow the agent's installation instructions. Keep the complete skill folder together, including supporting files. If you want the supplied skills together, follow the [bundle installation guide](../products/skill-bundle/README.md).
+On the exchange, open the skill's detail page, select **Download skill package**, and extract the ZIP. Once you have chosen a suitable skill and compatible agent, follow the agent's installation instructions. Keep the complete skill folder together, including supporting files. For SkLC's supplied skills, the [bundle installation guide](../products/skill-bundle/README.md) explains how to install with the Skills command-line tool or from a release ZIP.
 
 Confirm that the agent recognizes the installed skill. Then try a small task whose result you can check. Name the skill in your request and explain the outcome you want. For example, ask “Use the unit-test-generation skill to propose tests for this function.” AI4SDLC’s [Unit Testing with GenAI guide](https://code-dot-mil.github.io/AI4SDLC/plays/testing-types/unit-testing/) explains how to review those tests.
 

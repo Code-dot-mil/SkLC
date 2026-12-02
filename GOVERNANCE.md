@@ -12,14 +12,14 @@ This document describes review in the upstream SkLC repository. Teams running th
 | Human reviewer | Inspect a skill's purpose, metadata, instructions, supporting files, and assessment evidence. At least one human reviewer inspects skill changes before merge. |
 | Maintainer | Approve changes after human review and merge accepted contributions. |
 
-Skills declare their name and description in `SKILL.md`; the exchange presents that metadata alongside their full instructions. Review the whole package, including supporting files that adjudication does not independently examine.
+Skills declare their name and description in `SKILL.md`; the exchange presents that metadata alongside their full instructions. Review the whole package, including any supporting files the adjudicator did not request.
 
 ## From proposed change to published evidence
 
 1. **Propose the change.** Submit the skill package and explain its intended use. Use [Contributing](CONTRIBUTING.md) for platform changes and local checks; it is not a separate skill-submission procedure.
 2. **Review the content and results.** Read the assessment's confirmed findings, unresolved findings, false-positive reasons, scope, and limitations. The [assessment guide](products/assessment-kit/README.md#summarize) explains how to obtain and interpret that summary.
 3. **Make the human decision.** A maintainer approves changes after human review. An automated scan completing successfully is not that approval.
-4. **Keep evidence tied to the accepted content.** The main assessment workflow maintains current report pairs for bundled skills. Site generation checks that each pair describes the exact skill being published. See [CI](CI.md#main-bundle-assessments) for how upstream automation retains the evidence.
+4. **Keep evidence tied to the accepted content.** The contributor generates and commits the assessment report pair with the matching skill revision. Site generation checks that each pair describes the exact skill being published. See [bundle assessments](CI.md#pull-request-assessment-review) for the steps.
 
 ## What the publication checks establish
 

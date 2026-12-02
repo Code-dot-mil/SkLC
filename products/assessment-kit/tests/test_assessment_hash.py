@@ -72,6 +72,24 @@ def test_hash_reports_invalid_input_without_stdout(skill, capsys, monkeypatch, k
     assert captured.err
 
 
+def test_assess_reports_unreadable_file_before_scanning(skill, scanner, tmp_path, monkeypatch, capsys):
+    support = skill / "guide.md"
+    support.touch()
+    read = Path.read_bytes
+
+    def denied(path):
+        if path == support:
+            raise PermissionError(13, "Permission denied", str(path))
+        return read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", denied)
+    output = tmp_path / "reports"
+    assert main(["assess", "--skill", str(skill), "--output-dir", str(output)]) == 3
+    error = capsys.readouterr().err
+    assert "Cannot hash skill package" in error and "guide.md" in error
+    assert not output.exists() and not scanner["calls"]
+
+
 @pytest.mark.parametrize("args", [[], ["--skill", "one", "--skill", "two"]])
 def test_hash_requires_one_explicit_directory(args):
     with pytest.raises(SystemExit) as error:

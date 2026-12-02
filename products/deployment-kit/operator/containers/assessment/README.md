@@ -1,14 +1,14 @@
 # Assessment image
 
-This optional image supplies Python 3.12, pip, Git, CA certificates, and SkillSpector 2.10.0 for `ci/assessment.yml`. It installs the [official NVIDIA source](https://github.com/NVIDIA/SkillSpector/tree/e29b16d305b0e738e3d4b952ba102f5522a6f084) at the commit referenced by `v2.10.0`, following its public pip installation path. The Docker Official Python base is pinned by multi-platform index digest. pip is pinned to 26.2.1; review its security updates when refreshing the image. Dependency versions and Debian package updates resolve when building; retain the built image digest for repeatable deployments.
+This optional image supplies Python 3.12, pip, Git, CA certificates, and SkillSpector 2.11.2 for `ci/assessment.yml`. It installs the [official NVIDIA source](https://github.com/NVIDIA/SkillSpector/tree/69dcdfb74487d361ba4c811d088cfdea2ff3a9dc) at the commit referenced by `v2.11.2`, following its public pip installation path. The Docker Official Python base is pinned by multi-platform index digest. pip is pinned to 26.2.1; review its security updates when refreshing the image. Dependency versions and Debian package updates resolve when building; retain the built image digest for repeatable deployments.
 
 Run these commands from the operator kit root. Select the Linux architecture of your GitLab runner; `linux/amd64` below is an example. Use `linux/arm64` for an ARM runner. The build context allows only the Dockerfile and its ignore file.
 
 ```sh
 docker build --platform linux/amd64 \
-  --tag assessment-runtime:skillspector-2.10.0 assessment/container
+  --tag assessment-runtime:skillspector-2.11.2 assessment/container
 docker run --rm --platform linux/amd64 \
-  assessment-runtime:skillspector-2.10.0 skillspector --version
+  assessment-runtime:skillspector-2.11.2 skillspector --version
 ```
 
 For a customer registry mirror, add `--build-arg PYTHON_IMAGE=registry.example.com/base/python:3.12.15-slim-trixie@sha256:<approved-digest>` to the build command. The replacement must preserve Python 3.12, pip, Debian package tools, and user/group creation commands. Builds need access to the base registry, Debian repositories, GitHub, and the Python package index. Dependency installation requires compatible binary wheels and fails if one is unavailable; the image includes no compiler toolchain.
@@ -18,7 +18,7 @@ If HTTPS inspection requires a private CA during the source installation step, p
 ```sh
 docker build --platform linux/amd64 \
   --secret id=build_ca_bundle,src=./build-ca-bundle.pem \
-  --tag assessment-runtime:skillspector-2.10.0 assessment/container
+  --tag assessment-runtime:skillspector-2.11.2 assessment/container
 ```
 
 The bundle overrides Git and pip trust only during that build step. An invalid bundle fails the build; certificate verification remains enabled. The secret is not copied into the image and does not configure runtime trust or trust for base-image pulls and Debian package installation. Without this secret, Git and pip use their default trust configuration.
@@ -27,11 +27,11 @@ After validating the image for your runner, publish it to that registry:
 
 ```sh
 docker login registry.example.com
-docker tag assessment-runtime:skillspector-2.10.0 \
-  registry.example.com/team/assessment-runtime:skillspector-2.10.0
-docker push registry.example.com/team/assessment-runtime:skillspector-2.10.0
+docker tag assessment-runtime:skillspector-2.11.2 \
+  registry.example.com/team/assessment-runtime:skillspector-2.11.2
+docker push registry.example.com/team/assessment-runtime:skillspector-2.11.2
 docker image inspect --format '{{index .RepoDigests 0}}' \
-  registry.example.com/team/assessment-runtime:skillspector-2.10.0
+  registry.example.com/team/assessment-runtime:skillspector-2.11.2
 ```
 
 Use your registry's supported credentials at the login prompt. For GitLab's registry, follow its [authentication guide](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/). Set the GitLab CI/CD variable `ASSESSMENT_IMAGE` to the published reference, preferably `registry.example.com/team/assessment-runtime@sha256:<published-digest>`. Set `ASSESSMENT_RUNNER_TAG` to a trusted container runner matching the image's architecture. Ensure that runner makes its checked-out project writable to UID 10001 and provides registry authentication when required. The image has no entrypoint, so GitLab can run its usual shell scripts.

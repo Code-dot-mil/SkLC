@@ -1,0 +1,5 @@
+/.github/CODEOWNERS @scotluns @tracybannon
+/.github/workflows/ @scotluns @tracybannon
+/maintainer/ @scotluns @tracybannon
+/products/skill-bundle/ @scotluns @tracybannon
+/products/skill-bundle-assessments/ @scotluns @tracybannon

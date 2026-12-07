@@ -1,5 +1,7 @@
 """Exercise the assessment download through its public packaging and reading commands."""
 
+import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -131,6 +133,13 @@ def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
                 expected_report = reports.read(f"{name}/{report}")
                 assert archive.read(f"upstream/evidence/{name}/{report}") == expected_report
                 assert archive.read(f"evidence/{name}/{report}") == expected_report
+        manifest = json.loads(archive.read("operator-manifest.json"))
+        assert manifest == {
+            path: hashlib.sha256(archive.read(path)).hexdigest()
+            for path in archive.namelist()
+            if path != "operator-manifest.json" and not path.startswith(("skills/", "evidence/"))
+        }
+        assert archive.read("scripts/upgrade-operator.py")
     site = tmp_path / "built-site"
     site.mkdir()
     (site / "index.html").write_text("Finished site")

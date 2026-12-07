@@ -207,40 +207,25 @@ Input paths are configurable with `--skills` and `--evidence`. Site builds alway
 
 ## Apply an update
 
-Review and commit your instance before updating. Verify the new archive's digest as for installation. The update excludes live `skills/` and `evidence/`; changes to included upstream content appear under `upstream/` for you to select explicitly.
-
-For an uncustomized kit, run from its installed root, replacing `<version>`:
+Use Python 3.12+, Git, and [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login`. Start in a clean checkout of the deployed kit. Set `tag` to the exact published SkLC release you want to install.
 
 ```sh
-rm -rf -- build site src assessment ci upstream
-unzip -o 'deployment-kit-operator-<version>.zip' -d . -x 'skills/*' 'evidence/*'
-python -m pip install --upgrade --force-reinstall . -r assessment/requirements.txt
+tag=vX.Y.Z
+git switch -c "operator-$tag"
+python3 scripts/upgrade-operator.py --tag "$tag"
+git diff --cached --stat
+git diff --cached
 ```
 
-Clean replacement removes files no longer shipped upstream. Removing disposable `build/` also prevents obsolete Python modules from returning during installation. The requirement file selects the exact bundled assessment wheel. Regenerate and rebuild after the update.
+The upgrader downloads the Operator ZIP for that tag and verifies it against the SHA-256 digest on the release. It checks the installed kit files against `operator-manifest.json` before staging replacements and removals in Git. Commit the manifest with the kit. Keep client files at paths outside the manifest and use repository variables for settings such as `OPERATOR_SITE_NOTICE`.
 
-Review changes under `assessment/container/`. If the scanner or image runtime changes, rebuild and publish the assessment image using the [image guide](../containers/assessment/README.md), then set `ASSESSMENT_IMAGE` to its verified new digest before running CI. Extracting the kit does not replace the image already published in your registry.
+An upgrade preserves the live `skills/` and `evidence/` directories. New bundled content arrives under `upstream/`. To deploy a bundled skill update, copy the complete package and its matching report pair into the live catalog and review them together.
 
-### Preserve a customized component
+If a managed file has been customized, the upgrader stops and reports its path. Move the customization into client-owned configuration or reconcile it manually in the upgrade branch before deploying. A kit that predates the manifest needs a one-time migration. Start from a verified new kit in a separate checkout. Replace its seeded `skills/` and `evidence/` directories with your existing live directories, then carry over your client settings. Review the resulting change against the deployed instance before replacing it.
 
-Your live skills and evidence are the supported customization surface. If you replace another component, you own that whole component and its compatibility. Preserve it by omitting its removal **and** excluding its files during extraction:
+Review the staged diff, including dependency and workflow changes, then commit it. For GitHub Pages, open a pull request and verify its build before merging. Run **Operator site** on the default branch after merging. For GitLab, open a merge request and [verify the build locally](#run-locally) before merging. Review changes under `assessment/container/` before running the default-branch pipeline. If the scanner or runtime image changed, rebuild and publish the image using the [image guide](../containers/assessment/README.md), then update `ASSESSMENT_IMAGE` to the verified digest.
 
-| Component | Omit from removal | Exclude from extraction |
-| --- | --- | --- |
-| Site UI | `site` | `site/*` |
-| Customer CI | `ci`, `.gitlab-ci.yml` | `ci/*`, `.gitlab-ci.yml` |
-| Assessment tooling and its CI | `assessment`, `ci`, `.gitlab-ci.yml` | `assessment/*`, `ci/*`, `.gitlab-ci.yml` |
-| Deployment runtime | `build`, `src`, `pyproject.toml` | `src/*`, `pyproject.toml` |
-
-For example, preserve a customized site with:
-
-```sh
-rm -rf -- build src assessment ci upstream
-unzip -o 'deployment-kit-operator-<version>.zip' -d . -x 'skills/*' 'evidence/*' 'site/*'
-python -m pip install --upgrade --force-reinstall . -r assessment/requirements.txt
-```
-
-Root `.gitlab-ci.yml` and `pyproject.toml` are overwritten during extraction unless excluded. Combine all applicable exclusions in one unzip command. Use your component's own installation procedure if you exclude the assessment or runtime component. Incorporating upstream changes into customized components is your responsibility; the kit does not merge incremental customizations.
+Verify the deployed version in the site footer and open a skill and its downloads. To roll back, revert the upgrade commit and redeploy.
 
 ## Troubleshooting
 

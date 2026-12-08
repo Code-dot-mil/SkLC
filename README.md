@@ -47,7 +47,7 @@ Below are quick summaries of steps to take and considerations for each of the fo
 
 ## Use the supplied skills
 
-If you choose a starting point of installing skills using the skill bundle without using the assessment kit or standing up a skill exchange, this is what to expect.  The supplied bundle contains four skills for software tasks:
+If you choose a starting point of installing skills using the skill bundle without using the assessment kit or standing up a skill exchange, this is what to expect. The supplied bundle contains four skills for software tasks:
 
 - **Secure Python code review:** review Python changes for security weaknesses.
 - **Unit test generation:** create focused tests for a change or bug fix.
@@ -62,18 +62,17 @@ The [bundle installation guide](products/skill-bundle/README.md) explains the ar
 
 ## Starting with the assessment kit
 
-The assessment kit helps an author investigate potential problems before using or sharing a skill. First, it runs the external **SkillSpector** scanner. Then, a preconfigured LLM is asked to review the findings in context (skills package and SkillSpector outputs). This second review is called **adjudication**. Skill contents are sent to the configured model provider.  This means that using the assessment kit requires you have access to an approved Generative AI LLM and it can be reached from the assessment kit code.  The adjudication process uses the LLM-as-a-judge pattern to evaluate SkillSpector outputs including analysis and triage of false positive findings. 
+The assessment kit helps an author investigate potential problems before using or sharing a skill. First, it runs the external **SkillSpector** scanner. Then, a preconfigured LLM is asked to review the findings in context (skills package and SkillSpector outputs). This second review is called **adjudication**. Skill contents are sent to the configured model provider. This means that using the assessment kit requires you have access to an approved Generative AI LLM and it can be reached from the assessment kit code. The adjudication process uses the LLM-as-a-judge pattern to evaluate SkillSpector outputs including analysis and triage of false positive findings.
 
-The kit produces a scanner report and an adjudication report. Its `summarize` command turns that pair into a readable account of confirmed problems to address, findings that still need investigation, alerts dismissed by the LLM-based adjudication after contextual review (false positives), and review limitations. 
-After revising a skill, assess it again to check the new content. See the [assessment guide](products/assessment-kit/README.md) for prerequisites, commands, and result interpretation.
+The kit produces a scanner report and an adjudication report. Its `summarize` command turns that pair into a readable account of confirmed problems to address, findings that still need investigation, alerts dismissed by the LLM-based adjudication after contextual review (false positives), and review limitations. After revising a skill, assess it again to check the new content. See the [assessment guide](products/assessment-kit/README.md) for prerequisites, commands, and result interpretation.
 
-An assessment is evidence for a human decision, not a safety certificate. Adjudication examines skill package contents and scanner evidence; supporting files are not independently reviewed. A successful command can still report problems or incomplete coverage. The automated assessment and automated adjudication are inputs to the final step:  human evaluation.  The inputs provide distinct indicators of next steps for the humans.  See the [assessment-kit: review scope](products/assessment-kit/README.md#review-scope) before relying on automated judgment. 
+An assessment is evidence for a human decision, not a safety certificate. Adjudication examines skill package contents and scanner evidence; supporting files are not independently reviewed. A successful command can still report problems or incomplete coverage. The automated assessment and automated adjudication are inputs to the final step: human evaluation. The inputs provide distinct indicators of next steps for the humans. See the [assessment-kit: review scope](products/assessment-kit/README.md#review-scope) before relying on automated judgment.
 
 ## Two ways to deploy skills through a skills exchange
 
 An exchange lets visitors browse skill descriptions, read instructions and assessment results, and download skill packages and reports. A skill exchange is a static website: assessment and site building happen before publication, and visitors do not trigger model requests.
 
-There are two options for establishing your skill exchange:  use a prebuilt site or configure your site from scratch.
+There are two options for establishing your skill exchange: use a prebuilt site or configure your site from scratch.
 
 Choose **Prebuilt** to host the supplied four-skill bundle without building the site. This option saves time and resources when first experimenting with the skill exchange concept. It does not require GitLab or GitHub runners or additional computing configured.
 

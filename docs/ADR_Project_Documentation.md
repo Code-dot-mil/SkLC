@@ -110,13 +110,13 @@ We chose audience-based types because each type gets a clear owner and a clear r
 
 ## Consequences
 
-**What gets better**
+### What gets better
 
 - Every reader, human or agent, has one clear entry point.
 - Decisions and their rationale have a durable home in docs/adr/.
 - Writing things down for agents also improves onboarding for people, since it replaces hallway knowledge.
 
-**What gets harder, and how we handle it**
+### What gets harder, and how we handle it
 
 - **End-user guides can drift from releases.** We will either keep guide source in the repo and publish it to the plays site, or tag each guide with the release it was validated against. The README links to that version.
 - **The README needs discipline.** Content creeping into the README gets moved to its proper home during review.

@@ -1,4 +1,5 @@
-## How to validate checksum on a downloaded file
+# How to validate checksum on a downloaded file
+
 Calculate its SHA-256 and compare it with the digest shown for that asset before installing. For example, on Linux:
 
 ```sh

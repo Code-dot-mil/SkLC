@@ -13,7 +13,7 @@ New to skills? Read [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/ma
 
 Download `skill-bundle-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases).
 
-Follow the instructions on [Validating Checksum](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md)
+Follow the instructions on [Validating Checksum](https://github.com/Code-dot-mil/SkLC/blob/main/docs/how_to_validate_checksum.md)
 
 Unzip into a new folder:
 

@@ -42,7 +42,7 @@ Default scanning uses a model. Configure SkillSpector's [provider environment](h
 
 Download `skill_assessment-<version>-py3-none-any.whl` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases).
 
-Follow the instructions on [Validating Checksum](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md)
+Follow the instructions on [Validating Checksum](https://github.com/Code-dot-mil/SkLC/blob/main/docs/how_to_validate_checksum.md)
 
 Put the downloaded wheel in a separate working directory. From that directory, replace `<version>` with its filename's version, including Python's normalized prerelease spelling where applicable, and run:
 

@@ -1,6 +1,6 @@
 # ADR: Documentation Types, Audiences, and the README Seam
 
-Dec 7, 2026 · @Tracy Lee Bannon
+Dec 7, 2026 
 
 We will organize project documentation into three audience-based types (product, engineering, end user), use the README as the seam between product and engineering, and publish end-user guides on the AI4SDLC plays site.
 
@@ -125,8 +125,7 @@ We chose audience-based types because each type gets a clear owner and a clear r
 ## Follow-up actions
 
 - [ ] Restructure each repository README to the skeleton above (#TBD)
-- [ ] Add CONTRIBUTING.md, ARCHITECTURE.md, SECURITY.md, and docs/adr/ where missing (#TBD)
-- [ ] Add a thin AGENTS.md that links to canonical files (#TBD)
-- [ ] Choose a publishing approach for end-user guides: repo source published to the plays site, or release-tagged guides (#TBD)
-- [ ] Confirm what the team means by "product" docs, so the line stays clear (#TBD)
+- [ ] Add/validate CONTRIBUTING.md, ARCHITECTURE.md, SECURITY.md, and docs/adr/ where missing (#TBD)
+- [ ] Validate contents of AGENTS.md; keep it thin that links to canonical files (#TBD)
+- [ ] Publishing approach for end-user guides will be on AI4SDLC play site (#TBD)
 - [ ] Name the deciders and move this ADR to Accepted

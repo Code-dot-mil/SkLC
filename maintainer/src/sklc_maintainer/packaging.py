@@ -1,7 +1,9 @@
 """Assemble product downloads from one committed source snapshot and explicit build inputs."""
 
 import argparse
+import hashlib
 import io
+import json
 import shutil
 import subprocess
 import tarfile
@@ -90,6 +92,8 @@ def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
                 files[f"{destination}/{suffix}".rstrip("/")] = path.read_bytes()
     files.update({
         ".gitlab-ci.yml": (operator / "ci/gitlab/.gitlab-ci.yml").read_bytes(),
+        ".github/workflows/pages.yml": (operator / "ci/github/pages.yml").read_bytes(),
+        "scripts/upgrade-operator.py": (operator / "scripts/upgrade-operator.py").read_bytes(),
         "ci/assessment.yml": (operator / "ci/gitlab/assessment.yml").read_bytes(),
         "README.md": (operator / "docs/README.md").read_bytes()
         .replace(b"../containers/assessment/README.md", b"assessment/container/README.md")
@@ -137,6 +141,15 @@ def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
             digest = skill_digest(stage / "upstream/skills" / name)
             if not is_current_assessment(evidence, digest, static_only=False):
                 raise ValueError(f"Upstream assessment is not current: {name}")
+    manifest = {name: hashlib.sha256(content).hexdigest() for name, content in files.items()}
+    files["operator-manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+
+    # Seed the installed catalog from the same verified bytes as the bundled reference.
+    files.update({
+        name.removeprefix("upstream/"): content
+        for name, content in files.items()
+        if name.startswith(("upstream/skills/", "upstream/evidence/"))
+    })
     return write_zip(output_dir / f"deployment-kit-operator-{version}.zip", files)
 
 

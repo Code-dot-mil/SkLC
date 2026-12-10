@@ -4,6 +4,7 @@ import { exchangeIndex, builtAt } from "../lib/exchange-data.mjs";
 import "../styles/global.css";
 import { relativeSiteRoot } from "../lib/portable-paths.mjs";
 const { title } = Astro.props;
+const siteNotice = import.meta.env.OPERATOR_SITE_NOTICE?.trim();
 ---
 
 <!doctype html>
@@ -17,6 +18,7 @@ const { title } = Astro.props;
   </head>
   <body>
     <main class="page">
+      {siteNotice && <p class="site-notice">{siteNotice}</p>}
       <slot />
     </main>
     <footer>SkLC {exchangeIndex.version} · Build {exchangeIndex.revision} from <LocalDate value={builtAt} client:load /></footer>
@@ -30,6 +32,14 @@ const { title } = Astro.props;
   }
   main {
     flex: 1;
+  }
+  .site-notice {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--amber);
+    border-radius: var(--radius);
+    background: var(--panel-strong);
+    line-height: 1.5;
   }
   footer {
     padding: 1.5rem;

@@ -4,7 +4,18 @@ The Operator kit lets your team assess a catalog of agent skills and publish a w
 
 An assessment scans the skill and asks a configured model to review the findings in context. That second review is called adjudication. A completed review may still identify problems or limits to what was checked.
 
-This guide starts from the extracted `deployment-kit-operator-<version>.zip`. It takes you through **choose skills → configure assessment → run the pipeline → verify the site**, then explains evidence retention and updates.
+## Deploy the starter catalog on GitHub Pages
+
+1. Download `deployment-kit-operator-<version>.zip` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases). Compare its SHA-256 with GitHub's digest for the asset, then extract it into its own directory.
+2. Create an empty GitHub repository. Copy the extracted kit into its checkout, including hidden files such as `.github/` and `.gitignore`. Commit and push the kit to the repository's default branch.
+3. In **Settings → Pages**, select **GitHub Actions** as the publishing source. Confirm that your plan supports Pages for the repository and that the site has the intended visibility. See [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+4. In **Actions → Operator site**, run the workflow on the default branch. Open the URL from the deployment job. Check the catalog, a skill detail page, its ZIP, and both assessment downloads.
+
+The ZIP contains the starter skills and their matching assessments, so the GitHub workflow can build with GitHub-hosted runners and without a scanner or model credentials. Pull requests and pushes build the site for validation. The manual workflow publishes it.
+
+To display a notice above the catalog and skill pages, set the optional `OPERATOR_SITE_NOTICE` Actions variable to the full message. The same environment variable works for a local or GitLab build.
+
+For changes to the live catalog, commit each complete skill under `skills/` with its matching LLM-assisted report pair in `evidence/`. Use the [assessment kit](../../../assessment-kit/README.md#assess) to produce reports for new or changed skills before building.
 
 ## What you will maintain
 
@@ -12,16 +23,17 @@ The kit separates your live content from the included upstream components:
 
 | Path | Purpose |
 | --- | --- |
-| `skills/` | Your live catalog: complete skill folders you choose to serve. You create this directory. |
-| `evidence/` | Matching assessment reports for those skills. Assessment jobs produce these files. |
+| `skills/` | Your live catalog: complete skill folders you choose to serve. A fresh kit includes the starter catalog. |
+| `evidence/` | Matching assessment reports for those skills. The kit includes the starter report pairs. |
 | `upstream/` | Included skills and reports you may choose to copy into the live catalog. |
 | `site/` and `src/` | Website source and the runtime that turns skills and reports into site inputs. |
 | `assessment/` | Bundled assessment kit as an installable Python package (a wheel), its installation requirement, and the scanner-image recipe. |
+| `.github/workflows/pages.yml` | The GitHub workflow that builds and publishes the catalog with committed reports. |
 | `ci/` and `.gitlab-ci.yml` | The GitLab workflow that assesses, builds, and publishes the catalog. |
 
 Only `skills/` and `evidence/` supply the live catalog; included files in `upstream/` are not automatically served. Visitors use a finished static website and do not trigger scans or model requests.
 
-## Before you start
+## Deploy on GitLab Pages
 
 You need Git configured for commits, Docker with BuildKit to build the assessment image, and permission to create an empty GitLab project, push to it, and configure CI/CD variables and Pages.
 
@@ -31,7 +43,7 @@ Choose a registry where you can publish the assessment image and from which the 
 
 Default assessment sends skill contents to the configured model provider. Publication requires completed LLM-assisted assessments matching each skill's contents. Findings and negative judgments remain visible advisory results; execution or adjudication failures block the build. Read the [assessment scope](../../../assessment-kit/README.md#review-scope) before relying on the results.
 
-## 1. Install into an empty GitLab project
+### 1. Install into an empty GitLab project
 
 Download the Operator ZIP from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases). Calculate its SHA-256, compare it with GitHub's digest for that asset, and extract it into its own directory. A PR artifact is a development preview; retain its run, commit, and checksum if evaluating one.
 
@@ -43,12 +55,11 @@ From the extracted kit directory, replace the placeholders and run:
 git clone "<gitlab-project-url>" "../<project-directory>"
 cp -a . "../<project-directory>/"
 cd "../<project-directory>"
-mkdir -p skills evidence
 ```
 
 The destination must be outside the extracted directory. Confirm that hidden `.gitlab-ci.yml`, `src/`, and `assessment/` were copied. Continue from this new project directory.
 
-## 2. Choose the skills to serve
+### 2. Choose the skills to serve
 
 Place your own complete packages in immediate child directories `skills/<skill>/`. Each `SKILL.md` begins with YAML metadata, called frontmatter, containing nonempty `name` and `description` fields; the name must match the folder. Skill basenames must be unique because evidence is stored by that name. Operator rejects symlinks, packages with more than 500 files, and files larger than 5 MiB. Optional metadata supplies the category, tags, and owner:
 
@@ -65,18 +76,18 @@ metadata:
 
 Tags also accept a comma-separated string.
 
-To include a supplied skill, copy its package and matching report pair together. For example:
+A fresh installation serves the supplied skills. To restore a missing supplied skill or select one from a later kit, copy its package and matching report pair together. For example:
 
 ```sh
 cp -R upstream/skills/python-secure-code-review skills/
 cp -R upstream/evidence/python-secure-code-review evidence/
 ```
 
-Select all, some, or none of the supplied skills. Review same-named local packages before copying again. Your new or changed skills can be assessed by the pipeline; they do not need pre-existing reports. Existing reports are reused only when eligible for the exact contents and requested scan mode.
+Remove any starter skills you do not intend to serve together with their report pairs. Review same-named live packages before replacing them. Your new or changed skills can be assessed by the pipeline; they do not need pre-existing reports. Existing reports are reused only when eligible for the exact contents and requested scan mode.
 
 For ongoing skill additions and changes, we recommend human MR approval before merging into your local catalog as the acceptance gate. Assessment results inform that decision; a successful pipeline does not constitute acceptance. Your organization may choose another acceptance process. Configure GitLab branch protection and approval rules to support your chosen process; the kit does not configure them.
 
-## 3. Prepare the assessment image
+### 3. Prepare the assessment image
 
 Follow the [assessment image guide](../containers/assessment/README.md) to build for the runner's architecture, check `skillspector --version`, publish the image, and record its digest. The image must provide Python 3.12+, pip, Git, and SkillSpector `>=2.11.2,<3` on `PATH` (2.11.2 is tested with the supplied image).
 
@@ -84,7 +95,7 @@ The supplied image runs as a nonroot user. The runner must make its checkout wri
 
 If private certificate authorities are required, follow the image guide's separate build-time and runtime trust instructions. A successful workstation request or image build does not establish runtime provider trust. Obtain verified extra CA certificates from an administrator or authenticated PKI source and keep them outside source control, image layers, and published artifacts.
 
-## 4. Configure GitLab
+### 4. Configure GitLab
 
 Open **Settings > CI/CD > Variables**. Set the following values for your environment:
 
@@ -132,7 +143,7 @@ Optional settings:
 
 Under **Settings > General > Visibility, project features, permissions**, enable Pages and choose its audience. Check this even for a private repository: repository visibility alone does not establish the intended site audience. See [Pages access control](https://docs.gitlab.com/user/project/pages/pages_access_control/).
 
-## 5. Run and verify
+### 5. Run and verify
 
 Commit the selected skills and any existing matching evidence with the installed kit. Replace `<default-branch>` with the branch selected for your project:
 
@@ -196,40 +207,25 @@ Input paths are configurable with `--skills` and `--evidence`. Site builds alway
 
 ## Apply an update
 
-Review and commit your instance before updating. Verify the new archive's digest as for installation. The update excludes live `skills/` and `evidence/`; changes to included upstream content appear under `upstream/` for you to select explicitly.
-
-For an uncustomized kit, run from its installed root, replacing `<version>`:
+Use Python 3.12+, Git, and [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login`. Start in a clean checkout of the deployed kit. Set `tag` to the exact published SkLC release you want to install.
 
 ```sh
-rm -rf -- build site src assessment ci upstream
-unzip -o 'deployment-kit-operator-<version>.zip' -d .
-python -m pip install --upgrade --force-reinstall . -r assessment/requirements.txt
+tag=vX.Y.Z
+git switch -c "operator-$tag"
+python3 scripts/upgrade-operator.py --tag "$tag"
+git diff --cached --stat
+git diff --cached
 ```
 
-Clean replacement removes files no longer shipped upstream. Removing disposable `build/` also prevents obsolete Python modules from returning during installation. The requirement file selects the exact bundled assessment wheel. Regenerate and rebuild after the update.
+The upgrader downloads the Operator ZIP for that tag and verifies it against the SHA-256 digest on the release. It checks the installed kit files against `operator-manifest.json` before staging replacements and removals in Git. Commit the manifest with the kit. Keep client files at paths outside the manifest and use repository variables for settings such as `OPERATOR_SITE_NOTICE`.
 
-Review changes under `assessment/container/`. If the scanner or image runtime changes, rebuild and publish the assessment image using the [image guide](../containers/assessment/README.md), then set `ASSESSMENT_IMAGE` to its verified new digest before running CI. Extracting the kit does not replace the image already published in your registry.
+An upgrade preserves the live `skills/` and `evidence/` directories. New bundled content arrives under `upstream/`. To deploy a bundled skill update, copy the complete package and its matching report pair into the live catalog and review them together.
 
-### Preserve a customized component
+If a managed file has been customized, the upgrader stops and reports its path. Move the customization into client-owned configuration or reconcile it manually in the upgrade branch before deploying. A kit that predates the manifest needs a one-time migration. Start from a verified new kit in a separate checkout. Replace its seeded `skills/` and `evidence/` directories with your existing live directories, then carry over your client settings. Review the resulting change against the deployed instance before replacing it.
 
-Your live skills and evidence are the supported customization surface. If you replace another component, you own that whole component and its compatibility. Preserve it by omitting its removal **and** excluding its files during extraction:
+Review the staged diff, including dependency and workflow changes, then commit it. For GitHub Pages, open a pull request and verify its build before merging. Run **Operator site** on the default branch after merging. For GitLab, open a merge request and [verify the build locally](#run-locally) before merging. Review changes under `assessment/container/` before running the default-branch pipeline. If the scanner or runtime image changed, rebuild and publish the image using the [image guide](../containers/assessment/README.md), then update `ASSESSMENT_IMAGE` to the verified digest.
 
-| Component | Omit from removal | Exclude from extraction |
-| --- | --- | --- |
-| Site UI | `site` | `site/*` |
-| Customer CI | `ci`, `.gitlab-ci.yml` | `ci/*`, `.gitlab-ci.yml` |
-| Assessment tooling and its CI | `assessment`, `ci`, `.gitlab-ci.yml` | `assessment/*`, `ci/*`, `.gitlab-ci.yml` |
-| Deployment runtime | `build`, `src`, `pyproject.toml` | `src/*`, `pyproject.toml` |
-
-For example, preserve a customized site with:
-
-```sh
-rm -rf -- build src assessment ci upstream
-unzip -o 'deployment-kit-operator-<version>.zip' -d . -x 'site/*'
-python -m pip install --upgrade --force-reinstall . -r assessment/requirements.txt
-```
-
-Root `.gitlab-ci.yml` and `pyproject.toml` are overwritten during extraction unless excluded. Combine all applicable exclusions in one unzip command. Use your component's own installation procedure if you exclude the assessment or runtime component. Incorporating upstream changes into customized components is your responsibility; the kit does not merge incremental customizations.
+Verify the deployed version in the site footer and open a skill and its downloads. To roll back, revert the upgrade commit and redeploy.
 
 ## Troubleshooting
 

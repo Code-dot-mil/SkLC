@@ -1,5 +1,7 @@
 """Exercise the assessment download through its public packaging and reading commands."""
 
+import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -118,13 +120,26 @@ def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
         assert archive.read(f"skills/{name}/SKILL.md") == committed_skill
     with ZipFile(tmp_path / "deployment-kit-operator-1.2.3.zip") as archive:
         assert archive.read(f"upstream/skills/{name}/SKILL.md") == committed_skill
+        assert archive.read(f"skills/{name}/SKILL.md") == committed_skill
+        assert archive.read(".github/workflows/pages.yml") == (
+            source / "products/deployment-kit/operator/ci/github/pages.yml"
+        ).read_bytes()
         assert archive.read(f"assessment/{wheel.name}") == wheel.read_bytes()
         assert archive.read("assessment/requirements.txt").decode().strip() == f"./assessment/{wheel.name}"
         for path in (".gitlab-ci.yml", "ci/assessment.yml", "src/skill_exchange/cli.py", "site/package.json"):
             assert archive.read(path)
         with ZipFile(evidence) as reports:
             for report in ("skillspector.json", "adjudication.json"):
-                assert archive.read(f"upstream/evidence/{name}/{report}") == reports.read(f"{name}/{report}")
+                expected_report = reports.read(f"{name}/{report}")
+                assert archive.read(f"upstream/evidence/{name}/{report}") == expected_report
+                assert archive.read(f"evidence/{name}/{report}") == expected_report
+        manifest = json.loads(archive.read("operator-manifest.json"))
+        assert manifest == {
+            path: hashlib.sha256(archive.read(path)).hexdigest()
+            for path in archive.namelist()
+            if path != "operator-manifest.json" and not path.startswith(("skills/", "evidence/"))
+        }
+        assert archive.read("scripts/upgrade-operator.py")
     site = tmp_path / "built-site"
     site.mkdir()
     (site / "index.html").write_text("Finished site")

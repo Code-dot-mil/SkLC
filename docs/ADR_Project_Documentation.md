@@ -1,0 +1,131 @@
+# ADR: Documentation Types, Audiences, and the README Seam
+
+Dec 7, 2026 
+
+We will organize project documentation into three audience-based types (product, engineering, end user), use the README as the seam between product and engineering, and publish end-user guides on the AI4SDLC plays site.
+
+| Field | Value |
+| --- | --- |
+| Status | Proposed |
+| Deciders | Project team (names TBD) |
+| Scope | All repositories in the AI4SDLC open-source-like project |
+| Related issues | Relates to #TBD (README restructure), #TBD (plays site publishing) |
+| Supersedes | None |
+
+## Context
+
+Our project is run like an open-source effort. It needs README-style files in each repository, and it serves adopters across the DoD through the AI4SDLC plays site.
+
+The team already thinks in three kinds of documentation: product, engineering, and end user. What we have not written down is where each kind lives, who it serves, and how the README fits.
+
+Agents now read our repositories alongside people. They need explicit, current guidance, and they act on stale docs with full confidence.
+
+## Motivation
+
+Without a shared model, docs drift, duplicate, and land in the wrong place. Three problems show up repeatedly:
+
+- **Blurry lines.** Architecture rationale ends up in product docs, and strategy ends up in setup guides.
+- **Drift.** Guides that live away from the code go stale quietly. Parallel human and agent docs diverge, and that is agentic debt.
+- **Forgotten audiences.** Security reviewers and agents are often missed. They are also the two most likely to block or break things.
+
+The "why" behind decisions is the first thing lost. A clear home for it guards against architectural amnesia.
+
+## Decision
+
+We split documentation by audience and the question each one brings.
+
+1. **Product docs answer "what is this and should we use it?"** They cover the problem, scope and non-goals, capabilities, maturity, roadmap, governance, and licensing. They live in the repo, mostly in the top half of the README.
+2. **Engineering docs answer "how is this built and how do I change it safely?"** They cover architecture, dev setup, build and test commands, conventions, ADRs, and the contribution and release process. They live in the repo, next to the code they describe.
+3. **End-user docs answer "how do I get value from it?"** They cover tutorials, how-to guides, reference, and explanation. They are published on the AI4SDLC plays site, where adopters already work.
+
+Three rules hold it together:
+
+- **The README is the seam.** The top half is product (what, why, who it's for, status). The bottom half points into engineering and out to the plays site. The README owns no content of its own; it summarizes and routes.
+- **Agents are a reader, not a fourth doc type.** AGENTS.md is their entry point. It holds only operational specifics (commands, boundaries, definitions of done) and links to the same canonical files people use.
+- **One source of truth.** We never maintain parallel human and agent versions of the same content.
+
+A quick test for placement: if a doc changes when strategy or scope changes, it is product. If it changes when code or process changes, it is engineering.
+
+## Audiences
+
+Each audience has a clear entry point, so nobody has to hunt.
+
+| Audience | Their question | Doc type | Entry point |
+| --- | --- | --- | --- |
+| Sponsors and leadership | Should we fund or endorse this? | Product | README: Why, Status |
+| Evaluators and program offices | Can we adopt this? | Product | README: Scope, Status, License and governance |
+| Prospective adopters | Does this fit my team? | Product | README: one-liner, Why, Scope |
+| New users | How do I try it fast? | End user | README: Get started |
+| Practitioners | How do I use it day to day? | End user | AI4SDLC plays site |
+| Contributors | How do I change it safely? | Engineering | CONTRIBUTING.md, ARCHITECTURE.md |
+| Maintainers | Why is it built this way? | Engineering | docs/adr/, plus keeping Status honest |
+| Security and compliance reviewers | Is it safe and properly governed? | Product and engineering | SECURITY.md, License and governance |
+| Agents | What exactly do I run, and what must I not touch? | All, mostly engineering | AGENTS.md, linking to canonical files |
+
+## README structure
+
+Every repository's README follows this skeleton. The `---` line marks the seam: product above, pointers below.
+
+```markdown
+# Project Name
+One-line what and who it's for.
+
+## Why
+The problem, in 2-3 sentences.
+
+## Status
+Maturity, current release, what's validated.
+
+## Scope
+What it does. What it deliberately doesn't.
+
+---
+
+## Get started
+Minimal path to running it. Link to full setup.
+
+## Use it
+-> End-user guides on the AI4SDLC plays site (versioned link)
+
+## Contribute
+-> CONTRIBUTING.md, ARCHITECTURE.md, docs/adr/
+
+## Security
+-> SECURITY.md
+
+## License and governance
+```
+
+## Alternatives considered
+
+We chose audience-based types because each type gets a clear owner and a clear reader. The alternatives below each fail on placement, drift, or ownership.
+
+| Option | What it offers | Why we didn't choose it |
+| --- | --- | --- |
+| Split by format (Diátaxis only: tutorial, how-to, reference, explanation) | Strong structure for user-facing guides | Doesn't say who owns a doc or where it lives. We use it inside the end-user type instead. |
+| Separate human and agent doc sets | Each set tuned to its reader | Two sources of truth drift apart, and agents act on the stale one. |
+| Everything in the repo, including end-user guides | Docs-as-code, versioned with releases | Adopters don't live in the repo, and guides read as a feature manual, not part of a practice. |
+| Everything on the plays site | One place for all readers | Engineering docs fall out of step with the code they describe. |
+| Status quo (no explicit model) | No up-front effort | Blurry lines, duplication, and missed audiences continue. |
+
+## Consequences
+
+### What gets better
+
+- Every reader, human or agent, has one clear entry point.
+- Decisions and their rationale have a durable home in docs/adr/.
+- Writing things down for agents also improves onboarding for people, since it replaces hallway knowledge.
+
+### What gets harder, and how we handle it
+
+- **End-user guides can drift from releases.** We will either keep guide source in the repo and publish it to the plays site, or tag each guide with the release it was validated against. The README links to that version.
+- **The README needs discipline.** Content creeping into the README gets moved to its proper home during review.
+- **AGENTS.md can grow into a second doc set.** We keep it to operational specifics and links only.
+
+## Follow-up actions
+
+- [ ] Restructure each repository README to the skeleton above (#TBD)
+- [ ] Add/validate CONTRIBUTING.md, ARCHITECTURE.md, SECURITY.md, and docs/adr/ where missing (#TBD)
+- [ ] Validate contents of AGENTS.md; keep it thin that links to canonical files (#TBD)
+- [ ] Publishing approach for end-user guides will be on AI4SDLC play site (#TBD)
+- [ ] Name the deciders and move this ADR to Accepted

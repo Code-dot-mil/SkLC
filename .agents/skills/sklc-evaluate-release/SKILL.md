@@ -13,15 +13,11 @@ Resolve the release repository, tag, release URL, and designated preview reposit
 
 Use existing authorization to deploy to the designated targets. If targets or deployment authority are missing, complete local evaluation and request only what is missing before remote changes. Inspect populated targets and preserve preview-owned content. Use ordinary commits and pushes. If a shipped installation requires an empty repository but the target is populated, agree a safe update approach with its owner before replacement; never force-push or blindly overwrite it.
 
-Create an evaluation directory outside the upstream checkout with separate extraction directories and a fresh Python environment. Record prerequisites and tool versions from the shipped guides. Download these five assets from the same release:
+Create an evaluation directory outside the upstream checkout with separate extraction directories and a fresh Python environment. Record prerequisites and tool versions from the shipped guides.
 
-- `skill-catalog-<version>.zip`
-- `skill-catalog-assessments-<version>.zip`
-- `skill_assessment-<version>-py3-none-any.whl` (Python-normalized version)
-- `deployment-kit-prebuilt-<version>.zip`
-- `deployment-kit-operator-<version>.zip`
+Use the release instructions and workflow at the selected tag to identify the expected products and filenames. Compare that list with the published assets and download the matching files from that release. The checklist covers the skill ZIP, assessments ZIP, assessment wheel, Prebuilt ZIP, and Operator ZIP. Skip checks for products outside that version's release scope and record them as unavailable. If the tag does not establish what should ship, report the uncertainty.
 
-Verify every SHA-256 against the release asset digest before extraction or installation. Record release/tag commit, asset names, and digests. Missing assets, mixed versions, or mismatched hashes block affected checks. Preserve hidden CI files. CI preview downloads are a separate scope: identify them by run and commit rather than presenting them as released products.
+Verify every SHA-256 against the release asset digest before extraction or installation. Record release/tag commit, asset names, and digests. Missing expected assets, mixed versions, or mismatched hashes block affected checks. Preserve hidden CI files. CI preview downloads are a separate scope: identify them by run and commit rather than presenting them as released products.
 
 ## Exercise catalog and assessment downloads
 
@@ -30,7 +26,7 @@ Verify every SHA-256 against the release asset digest before extraction or insta
 3. Extract the assessments download separately. Run `summarize` on each shipped pair. Check correspondence with catalog bytes using the installed public hashing/current-evidence interface documented by that version; summarization alone does not establish freshness. Preserve negative judgments and coverage limitations as evidence.
 4. Review a disposable skill before sending its contents to an authorized scanner/model provider. Configure SkillSpector and adjudication as documented, then run `assess` and `summarize` with reports outside the skill directory. Inspect exit status, findings, adjudication, scope, and coverage. Static-only diagnostics cannot substitute for the LLM-assisted evidence required by Operator. Record missing provider access as blocked rather than silently changing modes.
 
-Complete this stage with command results and agent-task observations, or an explicit failed/blocked result for each capability.
+Complete this stage with command results and agent-task observations, or record which capabilities failed, were blocked, or were unavailable in the selected version.
 
 ## Deploy Prebuilt to its preview repository
 
@@ -63,6 +59,6 @@ Record observed outcomes, final URL, deployed commit, and pipeline/job IDs for b
 
 ## Report results and clean up evaluation artifacts
 
-Report each asset and both previews with expected behavior, commands/tasks performed, observations, evidence locations, and pass/fail/blocked status. Separate product defects, environment failures, and documentation gaps. Include release provenance, checksums, image digest, deployment revisions, skill-task corrections, and assessment limitations. Redact credentials and credential-bearing diagnostics before sharing.
+Report each asset and both previews with expected behavior, commands/tasks performed, observations, evidence locations, and pass/fail/blocked/unavailable status. Separate product defects, environment failures, and documentation gaps. Include release provenance, checksums, image digest, deployment revisions, skill-task corrections, and assessment limitations. Redact credentials and credential-bearing diagnostics before sharing.
 
 Stop retries when failure requires changed inputs, permissions, or configuration; report the cause and next action. Retain reports and downloaded evidence in the agreed evaluation location. Remove disposable environments and local build output after preserving evidence. Leave preview deployments available for review unless teardown was requested; state remaining repositories, images, and CI configuration. Claim completion only for checks actually exercised.

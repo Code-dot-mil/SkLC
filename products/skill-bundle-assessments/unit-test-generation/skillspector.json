@@ -2,7 +2,7 @@
   "skill": {
     "name": "unit-test-generation",
     "source": "products/skill-bundle/unit-test-generation",
-    "scanned_at": "2026-11-11T19:48:00.181731+00:00"
+    "scanned_at": "2026-12-04T15:48:19.366580+00:00"
   },
   "risk_assessment": {
     "score": 0,
@@ -36,41 +36,38 @@
       {
         "node": "semantic_developer_intent",
         "request_kind": "structured_output",
-        "provider": "azureopenaiprovider",
-        "model": "gpt-5.4-2026-03-05",
-        "model_source": "provider_response",
+        "provider": "openaicompatibleprovider",
+        "model": "nemotron-3.5-super-vl",
+        "model_source": "requested_model",
         "usage_source": "provider_response",
-        "prompt_tokens": 2152,
-        "completion_tokens": 14,
-        "cached_tokens": 0,
-        "reasoning_tokens": 0,
-        "total_tokens": 2166
+        "prompt_tokens": 1958,
+        "completion_tokens": 581,
+        "reasoning_tokens": 571,
+        "total_tokens": 2539
       },
       {
         "node": "semantic_quality_policy",
         "request_kind": "structured_output",
-        "provider": "azureopenaiprovider",
-        "model": "gpt-5.4-2026-03-05",
-        "model_source": "provider_response",
+        "provider": "openaicompatibleprovider",
+        "model": "nemotron-3.5-super-vl",
+        "model_source": "requested_model",
         "usage_source": "provider_response",
-        "prompt_tokens": 2224,
-        "completion_tokens": 14,
-        "cached_tokens": 0,
-        "reasoning_tokens": 0,
-        "total_tokens": 2238
+        "prompt_tokens": 2028,
+        "completion_tokens": 1676,
+        "reasoning_tokens": 1666,
+        "total_tokens": 3704
       },
       {
         "node": "semantic_security_discovery",
         "request_kind": "structured_output",
-        "provider": "azureopenaiprovider",
-        "model": "gpt-5.4-2026-03-05",
-        "model_source": "provider_response",
+        "provider": "openaicompatibleprovider",
+        "model": "nemotron-3.5-super-vl",
+        "model_source": "requested_model",
         "usage_source": "provider_response",
-        "prompt_tokens": 1756,
-        "completion_tokens": 14,
-        "cached_tokens": 0,
-        "reasoning_tokens": 0,
-        "total_tokens": 1770
+        "prompt_tokens": 1569,
+        "completion_tokens": 373,
+        "reasoning_tokens": 363,
+        "total_tokens": 1942
       }
     ],
     "filtering_mode": "heuristic",

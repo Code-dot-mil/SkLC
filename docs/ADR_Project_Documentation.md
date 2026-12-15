@@ -76,7 +76,7 @@ One-line what and who it's for.
 The problem, in 2-3 sentences.
 
 ## Status
-Maturity, current release, what's validated.
+Maturity, current release, and a sentence or two on what's validated, with links to the evidence. Note anything not yet validated.
 
 ## Scope
 What it does. What it deliberately doesn't.
@@ -97,6 +97,8 @@ Minimal path to running it. Link to full setup.
 
 ## License and governance
 ```
+
+What counts as validation depends on the repository: CI tests and skill assessment reports for SkLC, expert or peer review for AI4SDLC plays, and assessment results and pilot use for skill repositories.
 
 ## Alternatives considered
 

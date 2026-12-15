@@ -15,8 +15,8 @@ Use existing authorization to deploy to the designated targets. If targets or de
 
 Create an evaluation directory outside the upstream checkout with separate extraction directories and a fresh Python environment. Record prerequisites and tool versions from the shipped guides. Download these five assets from the same release:
 
-- `skill-catalog-<version>.zip`
-- `skill-catalog-assessments-<version>.zip`
+- `skill-bundle-<version>.zip`
+- `skill-bundle-assessments-<version>.zip`
 - `skill_assessment-<version>-py3-none-any.whl` (Python-normalized version)
 - `deployment-kit-prebuilt-<version>.zip`
 - `deployment-kit-operator-<version>.zip`

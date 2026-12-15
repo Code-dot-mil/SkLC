@@ -4,7 +4,7 @@ The Operator kit lets your team assess a catalog of agent skills and publish a w
 
 An assessment scans the skill and asks a configured model to review the findings in context. That second review is called adjudication. A completed review may still identify problems or limits to what was checked.
 
-This guide starts from the extracted `deployment-kit-operator-<version>.zip`. It takes you through **choose skills → configure assessment → run the pipeline → verify the site**, then explains evidence retention and updates.
+This guide starts with [downloading and verifying the Operator kit](#1-install-into-an-empty-gitlab-project). It then shows how to choose skills, configure assessment, run the pipeline, verify the site, and maintain the exchange.
 
 ## What you will maintain
 
@@ -33,7 +33,44 @@ Default assessment sends skill contents to the configured model provider. Public
 
 ## 1. Install into an empty GitLab project
 
-Download the Operator ZIP from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases). Calculate its SHA-256, compare it with GitHub's digest for that asset, and extract it into its own directory. A PR artifact is a development preview; retain its run, commit, and checksum if evaluating one.
+Download `deployment-kit-operator-<version>.zip` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases).
+
+### Verify the download
+
+Before opening or installing the file, compare its SHA-256 checksum with the digest GitHub shows next to that exact filename under **Assets** on the release page.
+
+Open a terminal in the folder containing the download. Replace `<filename>` with the full name of the downloaded file, including its extension, and run the command for your system.
+
+On Linux, run this command.
+
+```sh
+sha256sum -- "<filename>"
+```
+
+On macOS, run this command.
+
+```sh
+shasum -a 256 -- "<filename>"
+```
+
+In Windows PowerShell, run this command.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "<filename>"
+```
+
+Compare the 64 hexadecimal characters in the output (the **Hash** column in PowerShell) with GitHub's digest. Ignore letter case and the `sha256:` prefix on GitHub. If the values match, continue. If they differ, download the same asset again and repeat the check. If they still differ, stop and report the mismatch to the project maintainers.
+
+### Extract and copy the kit
+
+After the checksums match, extract the ZIP into a new directory. If you use `unzip`, run the following commands from the download directory and replace `<version>` with the version in the ZIP filename.
+
+```sh
+unzip "deployment-kit-operator-<version>.zip" -d "deployment-kit-operator-<version>"
+cd "deployment-kit-operator-<version>"
+```
+
+The extracted directory contains this README and the hidden `.gitlab-ci.yml` file at its root. A PR artifact is a development preview; retain its run, commit, and checksum if evaluating one.
 
 [Create a blank GitLab project](https://docs.gitlab.com/user/project/). Leave **Initialize repository with a README** unchecked. Use a new empty project so installation does not overwrite existing project files.
 
@@ -196,7 +233,7 @@ Input paths are configurable with `--skills` and `--evidence`. Site builds alway
 
 ## Apply an update
 
-Review and commit your instance before updating. Verify the new archive's digest as for installation. The update excludes live `skills/` and `evidence/`; changes to included upstream content appear under `upstream/` for you to select explicitly.
+Review and commit your instance before updating. [Verify the new archive's digest](#verify-the-download) before extracting it. The update excludes live `skills/` and `evidence/`; changes to included upstream content appear under `upstream/` for you to select explicitly.
 
 For an uncustomized kit, run from its installed root, replacing `<version>`:
 

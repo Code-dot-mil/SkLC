@@ -96,7 +96,7 @@ Contributors who need to package the current commit locally can use the commands
 
 ### Pull request assessment review
 
-For a new or changed skill, run the [assessment kit](products/assessment-kit/README.md#assess) in an environment with an approved model provider. Assess the complete package, including its supporting files. Commit the resulting `skillspector.json` and `adjudication.json` under `products/skill-bundle-assessments/<skill-name>/` with the matching skill revision. Remove that skill's report pair when removing a package.
+For a new or changed skill, run the [assessment kit](products/assessment-kit/README.md#assess) in an environment with an approved model provider. Pass the complete skill directory so the kit can hash the package and make supporting files available within its [review scope](products/assessment-kit/README.md#review-scope). Commit the resulting `skillspector.json` and `adjudication.json` under `products/skill-bundle-assessments/<skill-name>/` with the matching skill revision. Remove that skill's report pair when removing a package.
 
 Use the [assessment summary](products/assessment-kit/README.md#summarize) to review confirmed problems, unresolved findings, and coverage limitations. CI uses the committed reports on both pull requests and `main` and checks that they match the skills before building the website preview.
 

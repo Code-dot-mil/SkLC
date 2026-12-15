@@ -1,9 +1,5 @@
 # Using a skill
 
-(add link to new play)
-
-describe agent then describe skill
-
 An [AI agent](https://code.mil/AI4SDLC/plays/ai-autonomy_continuum_play/#22-what-is-an-ai-agent) is an application that can follow instructions and use tools to carry out work. A skill gives an AI agent reusable instructions for a task. You supply your goal and the information it needs; the skill describes a process for the agent to follow. You still need to review the result.
 
 For example, a team could leverage a skill to provide descriptions of code changes. Instead of the developer authoring change note by hand, a skill can help. SkLC's supplied bundle contains skills for software tasks.
@@ -25,7 +21,7 @@ Before downloading or installing a skill, answer these questions:
 - **What else does the skill need?** Check for required applications, accounts, files, and permissions.
 - **Can you use it with your information?** Follow your organization's rules for the AI harness and the information you provide. Check what the skill asks the agent to access or do.
 - **Can your harness use it?** Check whether your agent harness supports this skill format and where it expects skill packages. Support and installation steps vary between applications; a chat application's ability to accept text does not establish skill support.
-- **Read the body of evidence (BOE) assessment for that skill** The body of evidence gives you details on the origin of the skill and possible risks. It includes details of potential problems in the skill.
+- **What did the assessment cover?** Read the findings and review limitations alongside the skill. For the supplied bundle, see [how to read the assessment results](../products/skill-bundle-assessments/README.md#read-the-included-summary).
 - **Does it fit your task?** Read its purpose, expected inputs, and the result it is meant to produce.
 
 ## Install and try a skill

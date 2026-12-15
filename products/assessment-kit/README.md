@@ -8,17 +8,21 @@ The kit runs the external SkillSpector scanner and asks a configured model to re
 
 If you want to understand or try a skill before setting up assessment tools, start with [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md). The commands below are for readers comfortable installing Python tools and running commands.
 
-Choose your XXXX path:
+Choose a starting point.
 
 - **Assess your own skill:** read the scope below, install the kit, configure the scanner and provider, then [run an assessment](#assess).
 - **Read existing reports:** [install the kit](#installation), then [summarize the pair](#summarize). You need no scanner or provider configuration for this path.
 - **Check package structure or identify its contents:** use [Validate](#validate) or [Hash](#hash), without a scanner or provider.
 
+For command options and exit codes, see the [CLI reference](#options-and-failure-reference). To call the kit from Python, see the [Python API](#python-api). To build the wheel or run tests from a repository checkout, see [Development](#development).
+
 ## Review scope
 
-Default assessment sends skill contents to the configured model provider for scanning, followed by a separate adjudication request containing the full skill package, scanner evidence, and file listing. The kit must read every package file as bytes to hash it before scanning. A filesystem read error stops the assessment before a new report can be created. If a requested supporting file can be hashed but cannot be decoded as UTF-8 text, the follow-up names the skipped file and supplies the readable files. The review continues with insufficient coverage and cannot approve the skill. The kit _does not execute the skill_, follow its links, redact secrets, split the instructions into chunks, or truncate them. Review what you will send before assessing. Input that exceeds the gateway's context limit fails adjudication.
+Before running the default assessment, review the skill for material you cannot share with your configured model provider. SkillSpector can send skill content to its provider during scanning. The kit reads every package file as bytes to compute the package hash before scanning. A file read error at that stage stops the assessment before scanning begins.
 
-Adjudication starts with the files in skills package , scanner evidence, and a listing of skill files. Findings are reviewed in batches of at most 20. For each batch the model can request additional UTF-8 files from that listing once, then must return its final review of that batch. Supplied files are retained as context for later batches. Unrequested supporting files are not independently reviewed. Even `safe_to_use: true` applies only to that scope and does not certify the package. A command can finish successfully while reporting confirmed problems, unresolved findings, or incomplete coverage.
+Adjudication starts with `SKILL.md`, scanner evidence, and a list of files in the skill. For each batch of up to 20 findings, the model can make one request for supporting files from that list. The kit sends the requested files it can read as UTF-8 text and keeps them available for later batches. Unrequested supporting files receive no independent adjudication review. If a requested file cannot be supplied as UTF-8 text, the kit names it in the follow-up, records insufficient coverage, and prevents a safe verdict.
+
+The kit does not execute the skill, follow its links, redact secrets, or truncate the instructions to fit. A request that exceeds the gateway's context limit fails adjudication. A successful command can still report confirmed problems, unresolved findings, or incomplete coverage. Treat `safe_to_use: true` as a judgment about the evidence reviewed.
 
 ## Prerequisites
 
@@ -42,7 +46,33 @@ Default scanning uses a model. Configure SkillSpector's [provider environment](h
 
 Download `skill_assessment-<version>-py3-none-any.whl` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases).
 
-Follow the instructions on [Validating Checksum](https://github.com/Code-dot-mil/SkLC/blob/main/docs/how_to_validate_checksum.md)
+### Verify the download
+
+Before opening or installing the file, compare its SHA-256 checksum with the digest GitHub shows next to that exact filename under **Assets** on the release page.
+
+Open a terminal in the folder containing the download. Replace `<filename>` with the full name of the downloaded file, including its extension, and run the command for your system.
+
+On Linux, run this command.
+
+```sh
+sha256sum -- "<filename>"
+```
+
+On macOS, run this command.
+
+```sh
+shasum -a 256 -- "<filename>"
+```
+
+In Windows PowerShell, run this command.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "<filename>"
+```
+
+Compare the 64 hexadecimal characters in the output (the **Hash** column in PowerShell) with GitHub's digest. Ignore letter case and the `sha256:` prefix on GitHub. If the values match, continue. If they differ, download the same asset again and repeat the check. If they still differ, stop and report the mismatch to the project maintainers.
+
+### Install the wheel
 
 Put the downloaded wheel in a separate working directory. From that directory, replace `<version>` with its filename's version, including Python's normalized prerelease spelling where applicable, and run:
 
@@ -208,7 +238,7 @@ The OpenAI base URL defaults to its API. An OpenAI-compatible base URL includes 
 
 Gateways must use HTTPS and accept chat completions with JSON-object output and `max_completion_tokens`. Unsupported providers or missing settings produce unavailable adjudication; the kit does not substitute another provider or model.
 
-## Python consumers. `<<Check with Scot>>`
+## Python API
 
 Installed consumers can use the same assessment workflow as the CLI:
 

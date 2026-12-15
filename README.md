@@ -6,15 +6,44 @@ Skill Lifecycle (SkLC) repository and components provide guidance and tools to h
 
 An **AI agent** is an AI application that can carry out tasks using instructions and tools. A **skill** gives an agent reusable instructions for a particular task. For example, a team could write a skill to help an agent check a document against a checklist, so people do not have to explain the same process each time.
 
-The SkLC repositories provide tools for assessing skills for potential problems and sharing them alongside review evidence. The SkLC provides the **Skill Exchange** which is a website where people can browse skills, read their instructions and assessment results, and download them for use with a compatible agent.
+## Why
 
-**New to AI agents or skills?** Start with [Using a skill](docs/using-skills.md) to understand what you need, how to choose a skill, and what to check before relying on its results. You can read about skills without installing software.
+Creating a skill is more than crafting useful instructions. Its authors need to understand who will use it, check that it behaves as intended, decide when it is ready to share, and revisit those decisions as the skill, model, or environment changes. Its users need to know what the skill does, when to use it, and what to check before relying on its output. The [five-stage skill lifecycle](#the-skill-lifecycle) below shows how that work fits together, from deciding what a skill should do to maintaining it in use.
 
-## The skill lifecycle
+## Status
 
-A skill needs more than useful instructions. Its authors need to understand who will use it, check that it behaves as intended, decide when it is ready to share, and revisit those decisions as the skill, model, or environment changes.
+We’re preparing v1.4.0 for teams to try SkLC and share feedback. The [product table below](#choose-a-starting-point) shows what each product does and links to its setup guide. Wait for v1.4.0 to be published before downloading packages to try.
 
-The Skill Lifecycle organizes that work into five stages:
+- **Feedback on v1.4.0.** We’d like to hear what you think of [assessments from Operator merge requests](https://github.com/Code-dot-mil/SkLC/pull/114), the [version and build date in the exchange footer](https://github.com/Code-dot-mil/SkLC/pull/115), and the assessment kit’s ability to [review findings in batches with supporting files](https://github.com/Code-dot-mil/SkLC/pull/116).
+- **Operator upgrades.** Upgrade testing is still underway. The proposed [ready-to-deploy kit](https://github.com/Code-dot-mil/SkLC/pull/143) includes procedures for future upgrades and rollback. [Direct installation of bundled skills through the Skills CLI](https://github.com/Code-dot-mil/SkLC/pull/129) is also proposed.
+- **Exchange preview.** The upstream Skill Exchange is deployed from [Code-dot-mil/skills](https://github.com/Code-dot-mil/skills) using the SkLC Operator kit. [Open the preview](https://code-dot-mil.github.io/skills/) to browse the bundled skills and their assessment reports.
+- **Skills under evaluation.** The bundled skills help us maintain this repository. We’re considering a few general-purpose maintainer skills for the bundle, including [scoping contributions](.agents/skills/scope-maintainable-contribution/SKILL.md), [writing tests that hold up through refactoring](.agents/skills/durable-behavior-tests/SKILL.md), and [pair programming with agents](.agents/skills/pair-programming/SKILL.md). The SkLC-specific skills in [.agents/skills/](.agents/skills/) help with tasks such as preparing and evaluating releases.
+
+### Validation
+
+We validate SkLC by using the products ourselves. The assessment kit has helped us assess the bundled skills and at least 50 other skills developed in-house. The [bundle’s assessment reports](products/skill-bundle-assessments/) include the scanner findings and the adjudications we reviewed and approved.
+
+Following the guides shipped with the Prebuilt and Operator kits, we deployed both to internal GitLab preview repositories. We also used the Operator kit to publish the [public Skill Exchange preview](https://code-dot-mil.github.io/skills/).
+
+## Scope
+
+For teams getting started with skills, SkLC provides a bundle of four starter skills for software development and a Prebuilt Skill Exchange. The exchange is a working reference implementation you can deploy as supplied. It lets visitors browse the starter skills, read their instructions and assessment results, and download them for use with a compatible agent.
+
+If your team already has skills and needs a way to review them, use the Assessment kit to assess individual skills or the Operator kit to assess your whole catalog and share the results on your own exchange.
+
+Your team is responsible for testing skills in its own setup and deciding which ones to approve for use or sharing.
+
+---
+
+## Get started
+
+You can install skills, assess skills, or host an exchange independently. The table below pairs each product with its download and setup guide. The sections that follow explain what to expect from each option.
+
+If you’d like some background, AI4SDLC explains [what an AI agent does](https://code.mil/AI4SDLC/plays/ai-autonomy_continuum_play/#22-what-is-an-ai-agent). Keep an eye out for the upcoming _Using a skill_ play from AI4SDLC. For other guidance, browse the Plays section of the [AI4SDLC site](https://code.mil/AI4SDLC/).
+
+### The skill lifecycle
+
+The Skill Lifecycle organizes skill development and maintenance into five stages.
 
 ![Five stages: Define, Build, Validate, Release, and Operate. A revision loop connects the stages so feedback can lead to further definition, changes, and testing.](docs/assets/skill-lifecycle-overview_v2.png)
 
@@ -28,11 +57,9 @@ The Skill Lifecycle organizes that work into five stages:
 
 These stages form a cycle. Feedback during use—or a problem found during validation—can send a skill back for further definition, changes, and testing.
 
-The tools in this repository support parts of that lifecycle. The assessment kit helps gather validation evidence, while the skill bundle and deployment kits help distribute skills and assessment reports. Teams remain responsible for task-specific testing, release decisions, and ongoing review.
+The tools in this repository support parts of that lifecycle. The assessment kit helps gather validation evidence, while the skill bundle and deployment kits help distribute skills and assessment reports.
 
-## Choose a starting point
-
-You can install skills, run assessments, or host an exchange independently. Start with the task you want to accomplish.
+### Choose a starting point
 
 | Your goal | What to use (starting point) | Guide | Download |
 | --- | --- | --- | --- |
@@ -43,46 +70,18 @@ You can install skills, run assessments, or host an exchange independently. Star
 
 Download the package for your chosen path from [GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases). Follow its installation guide to compare the download's SHA-256 checksum with the value displayed on the release page; matching checksums verify download integrity. The guides also cover required tools, package contents, and how to verify a successful installation or deployment.
 
-Below are quick summaries of steps to take and considerations for each of the four different starting points based on your goals.
-
-## Use the supplied skills
-
-If you choose a starting point of installing skills using the skill bundle without using the assessment kit or standing up a skill exchange, this is what to expect. The supplied bundle contains four skills for software tasks:
-
-- **Secure Python code review:** review Python changes for security weaknesses.
-- **Unit test generation:** create focused tests for a change or bug fix.
-- **Inline documentation:** explain code through comments, docstrings, and related notes.
-- **Change descriptions:** help reviewers understand the purpose, impact, and verification of a change.
-
-Use an AI agent that supports workspace skills in `.agents/skills/`. Install the complete skill folders there, start a fresh agent session, and confirm that the skills appear in its available-skills list. Then ask it to use a skill for a task, for example:
-
-> Use the python-secure-code-review skill to review the Python changes in this branch.
-
-The [bundle installation guide](products/skill-bundle/README.md) explains the archive layout and installation steps. Using the bundle requires neither a hosted exchange nor assessment tooling.
-
-## Starting with the assessment kit
-
-The assessment kit helps an author investigate potential problems before using or sharing a skill. First, it runs the external **SkillSpector** scanner. Then, a preconfigured LLM is asked to review the findings in context (skills package and SkillSpector outputs). This second review is called **adjudication**. Skill contents are sent to the configured model provider. This means that using the assessment kit requires you have access to an approved Generative AI LLM and it can be reached from the assessment kit code. The adjudication process uses the LLM-as-a-judge pattern to evaluate SkillSpector outputs including analysis and triage of false positive findings.
-
-The kit produces a scanner report and an adjudication report. Its `summarize` command turns that pair into a readable account of confirmed problems to address, findings that still need investigation, alerts dismissed by the LLM-based adjudication after contextual review (false positives), and review limitations. After revising a skill, assess it again to check the new content. See the [assessment guide](products/assessment-kit/README.md) for prerequisites, commands, and result interpretation.
-
-An assessment is evidence for a human decision, not a safety certificate. Adjudication examines skill package contents and scanner evidence; supporting files are not independently reviewed. A successful command can still report problems or incomplete coverage. The automated assessment and automated adjudication are inputs to the final step: human evaluation. The inputs provide distinct indicators of next steps for the humans. See the [assessment-kit: review scope](products/assessment-kit/README.md#review-scope) before relying on automated judgment.
-
-## Two ways to deploy skills through a skills exchange
-
-An exchange lets visitors browse skill descriptions, read instructions and assessment results, and download skill packages and reports. A skill exchange is a static website: assessment and site building happen before publication, and visitors do not trigger model requests.
-
-There are two options for establishing your skill exchange: use a prebuilt site or configure your site from scratch.
-
-Choose **Prebuilt** to host the supplied four-skill bundle without building the site. This option saves time and resources when first experimenting with the skill exchange concept. It does not require GitLab or GitHub runners or additional computing configured.
-
-Choose **Operator** to maintain your own catalog, select any supplied skills you want to include, and run the assessment, build, and publication pipeline. Operator setup requires GitLab/GitHub runners, an assessment container image, and access to a configured model provider; the [Operator guide](products/deployment-kit/operator/docs/README.md) walks through those requirements and ongoing updates.
-
-Depending on the governance process adopted by your organization, completed negative assessments can remain visible on a published exchange. Publication does not imply that every finding has been resolved; [governance](GOVERNANCE.md) describes human review and approval responsibilities.
-
-## Explore the project or contribute
+## Project documentation
 
 - [Architecture](docs/architecture.md) explains how the products fit together and how skills and reports become a website.
 - [CI and releases](CI.md) explains validation, development-preview downloads, and release preparation.
-- [Product decisions](docs/decisions.md) records accepted requirements and the parallel lifecycle-guidance direction.
+- [Product decisions](docs/decisions.md) records the decisions in effect and their rationale.
 - [Contributing](CONTRIBUTING.md) covers source development, tool installation, local checks, and generated files. Start here to make or suggest changes to any portion of the SkLC.
+- [Agent instructions](AGENTS.md) describe how agents should work in this repository.
+
+## Security
+
+Review the [assessment scope and limits](products/assessment-kit/README.md#review-scope) and the [governance process](GOVERNANCE.md) when evaluating SkLC. For reporting instructions, see the [security policy](SECURITY.md).
+
+## License and governance
+
+The repository has yet to publish a project-wide license. [Governance](GOVERNANCE.md) explains who reviews skill changes, how assessment evidence is used, and who approves publication.

@@ -28,7 +28,7 @@ Without a shared model, docs drift, duplicate, and land in the wrong place. Thre
 - **Drift.** Summaries and copies drift from their source, even inside the same repository. After [#116](https://github.com/Code-dot-mil/SkLC/pull/116), two SkLC docs kept describing the old adjudication scope; checksum instructions copied across three product docs had diverged. Agent instruction files face the same risk and tend to grow until they contradict themselves ([Thoughtworks](https://www.thoughtworks.com/en-sg/radar/techniques/agent-instruction-bloat)).
 - **Forgotten audiences.** SkLC's [PERSONAS.md](PERSONAS.md) describes five readers; none is a security or compliance reviewer or an agent, and the repository has no SECURITY.md.
 
-The "why" behind decisions is the first thing lost. A clear home for it guards against architectural amnesia.
+Rationale is the easiest part of a decision to lose. SkLC's [decisions.md](decisions.md) records ten accepted decisions but not the reasoning behind them. Whatever home we choose for decisions should capture the why.
 
 ## Decision
 

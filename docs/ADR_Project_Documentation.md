@@ -60,7 +60,7 @@ Each audience has a clear entry point, so nobody has to hunt. The README states 
 | Contributors | How do I change it safely? | Engineering | CONTRIBUTING.md, ARCHITECTURE.md |
 | Maintainers | Why is it built this way? | Engineering | docs/adr/, plus keeping Status honest |
 | Security and compliance reviewers | Is it safe and properly governed? | Product and engineering | SECURITY.md, License and governance |
-| Agents | What exactly do I run, and what must I not touch? | All, mostly engineering | AGENTS.md, linking to canonical files |
+| Agents | How should I carry out a task in this repository, and how do I verify that it's done? | All, mostly engineering | AGENTS.md, linking to canonical files |
 
 Each row shows a representative question, not a complete list. A repository's personas document holds the fuller set; for SkLC, see [PERSONAS.md](PERSONAS.md).
 

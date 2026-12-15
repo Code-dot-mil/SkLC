@@ -32,7 +32,7 @@ Rationale is the easiest part of a decision to lose. SkLC's [decisions.md](decis
 
 ## Decision
 
-We split documentation by audience and the question each one brings.
+We split documentation by audience and the main question each one brings.
 
 1. **Product docs answer "what is this and should we use it?"** They cover the problem, scope and non-goals, capabilities, maturity, roadmap, governance, and licensing. They live in the repo, mostly in the top half of the README.
 2. **Engineering docs answer "how is this built and how do I change it safely?"** They cover architecture, dev setup, build and test commands, conventions, ADRs, and the contribution and release process. They live in the repo, next to the code they describe.
@@ -61,6 +61,8 @@ Each audience has a clear entry point, so nobody has to hunt.
 | Maintainers | Why is it built this way? | Engineering | docs/adr/, plus keeping Status honest |
 | Security and compliance reviewers | Is it safe and properly governed? | Product and engineering | SECURITY.md, License and governance |
 | Agents | What exactly do I run, and what must I not touch? | All, mostly engineering | AGENTS.md, linking to canonical files |
+
+Each row shows a representative question, not a complete list. A repository's personas document holds the fuller set; for SkLC, see [PERSONAS.md](PERSONAS.md).
 
 ## README structure
 

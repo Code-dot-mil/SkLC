@@ -48,7 +48,7 @@ A quick test for placement: if a doc changes when strategy or scope changes, it 
 
 ## Audiences
 
-Each audience has a clear entry point, so nobody has to hunt.
+Each audience has a clear entry point, so nobody has to hunt. The README states these entry points, so every reader starts there and is routed to the right place.
 
 | Audience | Their question | Doc type | Entry point |
 | --- | --- | --- | --- |

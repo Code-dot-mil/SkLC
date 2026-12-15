@@ -36,7 +36,7 @@ We split documentation by audience and the main question each one brings.
 
 1. **Product docs answer "what is this and should we use it?"** The product docs cover the problem, scope and non-goals, capabilities, maturity, roadmap, governance, and licensing. The product docs live in the repo and are linked or summarized in the top half of the README.
 2. **Engineering docs answer "how is this built, why was it built this way, and how do I change it safely?"** The engineering docs cover architecture, dev setup, build and test commands, conventions, decision records, and the contribution and release processes. The engineering docs live in the same repo as the code they describe.
-3. **End-user docs answer "how do I get value from it?"** They cover tutorials, how-to guides, reference, and explanation. They are published on the AI4SDLC plays site, where adopters already work.
+3. **End-user docs answer "how do I get value from it?"** They cover tutorials, how-to guides, reference, and explanation, and they split by how closely they track a release. Practice guidance, such as how to choose, assess, and govern skills, is published on the AI4SDLC plays site, where adopters already work. Install guides, reference, and other product instructions tied to a release stay in the product repo and ship with it.
 
 Three rules hold it together:
 

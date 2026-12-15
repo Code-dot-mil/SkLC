@@ -40,7 +40,7 @@ We split documentation by audience and the main question each one brings.
 
 Three rules hold it together:
 
-- **The README is the seam.** The top half is product (what, why, who it's for, status). The bottom half points into engineering and out to the plays site. The README owns no content of its own; it summarizes and routes.
+- **The README is the seam.** The top half is product (what, why, who it's for, status). The bottom half points into engineering and out to the plays site. The README is not the default home for content; it summarizes and routes. It can hold unique, concise statements when those statements are not extensive enough to warrant a separate document.
 - **Agents are a reader, not a fourth doc type.** AGENTS.md is their entry point. It holds only operational specifics (commands, boundaries, definitions of done) and links to the same canonical files people use.
 - **One source of truth.** We never maintain parallel human and agent versions of the same content.
 

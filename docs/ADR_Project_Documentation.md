@@ -64,6 +64,8 @@ Each audience has a clear entry point, so nobody has to hunt. The README states 
 
 Each row shows a representative question, not a complete list. A repository's personas document holds the fuller set; for SkLC, see [PERSONAS.md](PERSONAS.md).
 
+Entry points route each reader to the evidence; they don't answer the question in full. For security and compliance, that means a SECURITY.md covering how to report issues, plus links to governance and validation evidence. Formal security review stays with each organization's own process.
+
 ## README structure
 
 Every repository's README follows this skeleton. The `---` line marks the seam: product above, pointers below.

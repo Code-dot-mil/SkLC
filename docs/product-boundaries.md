@@ -1,18 +1,16 @@
 # Product ownership and independence
 
-This is the normative contract for product ownership, repository organization, composition, and consumer independence. Apply it when planning, implementing, or reviewing changes to structure, dependencies, packaging, CI, and tests. Apply it within the originating task's agreed scope.
+This contract defines product ownership, allowed dependencies, and how to verify that customers can run each product independently. Follow it when changing product structure, dependencies, packaging, CI, or tests. See [Architecture](architecture.md) for the product overview and delivery flow.
 
 ## Ownership
 
-`products/` contains consumer-facing products. Each product owns its source, consumer-used scripts, configuration, documentation, tests, fixtures, and customer CI where its documented consumer workflows require it.
+Each product under `products/` owns its source code, documentation, configuration, tests, and fixtures. It also owns any scripts and CI workflows that customers use to install, run, or deploy it.
 
-`maintainer/` contains upstream packaging, release orchestration, repository administration, and their tests. A packager used only by maintainers belongs here even when it produces just one product. Maintainer tooling may import or invoke product capabilities; products do not depend on maintainer tooling.
+`maintainer/` contains packaging, release, and repository administration tools and their tests. Packaging tools used only by SkLC maintainers belong here, even if they produce just one product. Maintainer tools may call product code. Customer products must run independently of maintainer tools.
 
-Source ownership is separate from release-archive contents. Product-owned tests and development configuration need not ship in a production artifact. Each artifact includes the components its documented consumer workflows require and declares its external prerequisites.
+Each download must include the files required by its documented workflows and list any tools or services customers must supply. Tests and local development settings may stay in the source tree.
 
 ## Directory structure
-
-The intended source layout is:
 
 ```text
 products/
@@ -26,38 +24,38 @@ products/
       tests/
       site/
       pyproject.toml
-  lifecycle/          when its guidance shape is accepted
 maintainer/
 .github/workflows/
 ```
 
-Deployment-mode assets live within their mode, such as `deployment-kit/operator/docs/` and `deployment-kit/operator/ci/gitlab/`. Operator owns catalog generation, its Python package, tests and fixtures, and the Astro site source. Prebuilt contains generated static output, deployment instructions, and deploy-only CI. Upstream tooling uses Operator generation and site builds to assemble Prebuilt; no shared build runtime lives at the deployment product root. Tests and fixtures follow the capability they exercise.
+Keep each deployment kit’s files in its own directory. `deployment-kit/operator/` owns the `skill_exchange` catalog generator, the Astro site source, and the build tools. `deployment-kit/prebuilt/` owns its deployment guide and workflow. Maintainer tooling packages the site built from Operator’s source into the Prebuilt download.
 
 ## CI and composition
 
-Upstream CI validates the repository and produces releases. Its GitHub workflow entry points remain under `.github/workflows/`, with upstream packaging and release tooling owned by `maintainer/`.
+Maintainer CI checks the SkLC repository and builds its releases. Its GitHub Actions workflows live under `.github/workflows/`. The tools that assemble and release the downloads live under `maintainer/`.
 
-Customer CI ships with its product and operates within the customer's instance. It may assess customer-owned skills, build a site, or deploy it as appropriate to that product. It does not depend on upstream maintainer workflows at execution time. A downloadable catalog or wheel does not require a GitLab pipeline merely because it is a product.
+Each kit owns the customer workflows it ships. Operator owns its assessment, build, and deployment workflows. Prebuilt owns its publish-only workflow. These workflows run in the customer’s GitLab or GitHub repository independently of SkLC maintainer CI. Installing the Skill Bundle or Assessment kit wheel does not require a CI pipeline.
 
-Products may consume other products' release artifacts. Deployment-kit assembly may also explicitly select and copy source and assets from other products into its deliverables. Copied components become part of the assembled customer instance; their authoritative upstream source remains owned by the originating product. Candidate assembly may use source before its release is published.
+A kit can ship files from another product. For example, the Operator ZIP includes the Assessment kit wheel and guide, plus copies of the bundled skill folders and their matching assessment reports. Each original product still owns those files in the SkLC repository. Maintainers can assemble candidate downloads from the files at the candidate revision before publishing the release.
 
-Product execution and customer CI use included components or declared artifact dependencies, rather than resolving code from sibling product source directories or maintainer tooling. For example, an installed assessment-kit wheel or an explicitly assembled copy can provide assessment functionality in an Operator instance.
+Customer installations and CI use only the files shipped with the product and the dependencies listed in its guide. They must run independently of other product directories and maintainer tooling in the SkLC checkout.
 
 ## Tests and independence
 
-Product tests own or include their required fixtures and test support. They do not resolve dependencies by importing sibling product source or test directories. Tests of a product's behavior with its included or installed dependencies remain owned by that product. Integration tests of upstream multi-product assembly and release packaging belong to `maintainer/` and exercise supported product interfaces and assembled components.
+Keep each product’s tests, fixtures, and test helpers with that product. Test it through its supported interfaces using its included files and installed dependencies. Keep tests that assemble several products or check release packaging in `maintainer/`. Run those tests against the assembled downloads and supported product interfaces.
 
-Shared repository development environments are permitted; separate environments and mechanisms that block imports are not required. Their convenience does not establish consumer independence.
+Developers can share a development environment and assemble downloads in the SkLC checkout. Verify each packaged download outside that checkout using only the files it ships and the prerequisites listed in its guide.
 
-Demonstrate independence by exercising each artifact's documented consumer workflows outside the upstream checkout, using its included components and declared prerequisites. Upstream assembly may run within the checkout. A prebuilt consumer is checked through installation and deployment; an Operator instance also exercises its customer-side build and CI as documented.
+- For Prebuilt, follow the kit’s guide to install and deploy the site.
+- For Operator, follow the kit’s guide to install it and run its build and CI workflow in a customer repository.
 
 ## Placement examples
 
-| Capability | Owner |
-| --- | --- |
-| Upstream-only Operator ZIP assembler and its tests | `maintainer/` |
-| Generator shipped to customers and also invoked by upstream CI | Deployment product’s Operator mode |
-| GitLab job building a customer's Operator instance | Deployment product's `operator/` mode |
-| Source skills copied into a deployment-kit deliverable | Originating catalog product; explicitly included during assembly |
-| Assessment validation tests and their fixtures | Assessment product |
-| Upstream integration test assembling multiple product artifacts | `maintainer/` |
+| Capability                                                | Owner          |
+| --------------------------------------------------------- | -------------- |
+| Operator ZIP packaging tools and their tests              | `maintainer/`  |
+| Catalog generator used by customers and maintainer CI     | Operator kit   |
+| GitLab job building a customer's Operator instance        | Operator kit   |
+| Skill folders included in the Operator ZIP                | Skill Bundle   |
+| Assessment validation tests and their fixtures            | Assessment kit |
+| Integration tests that assemble several product downloads | `maintainer/`  |

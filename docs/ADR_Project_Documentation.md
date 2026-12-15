@@ -126,12 +126,12 @@ We chose audience-based types because each type gets a clear owner and a clear r
 
 - **Practice guidance and product docs can fall out of step.** Plays hold general practice guidance, so they don't gate product releases and their review timelines don't affect them. Release-bound docs stay in each product repo. Plays link to product docs rather than repeating their steps, so a product change rarely requires a play change.
 - **The README needs discipline.** Content creeping into the README gets moved to its proper home during review.
-- **AGENTS.md can grow into a second doc set.** We keep it to operational specifics and links only.
+- **AGENTS.md can grow into a second doc set.** It holds what agents need for correct behavior, including essential instructions stated directly, so it is pruned and reviewed regularly to keep it lean and consistent with the canonical files it links to.
 
 ## Follow-up actions
 
 - [ ] Restructure each repository README to the skeleton above (#TBD)
 - [ ] Add/validate CONTRIBUTING.md, ARCHITECTURE.md, and SECURITY.md where missing (#TBD)
 - [ ] Draft one-page ADR guidance and template (context, decision, consequences, status), and add a one-line why to each decisions.md entry (#TBD)
-- [ ] Validate contents of AGENTS.md; keep it thin that links to canonical files (#TBD)
+- [ ] Review AGENTS.md regularly: prune stale or redundant instructions and keep it consistent with the canonical files it links to (#TBD)
 - [ ] Name the deciders and move this ADR to Accepted

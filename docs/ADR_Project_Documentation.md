@@ -1,6 +1,6 @@
 # ADR: Documentation Types, Audiences, and the README Seam
 
-Dec 7, 2026 
+Dec 7, 2026
 
 We will organize project documentation into three audience-based types (product, engineering, end user), use the README as the seam between product and engineering, and publish end-user guides on the AI4SDLC plays site.
 
@@ -24,7 +24,7 @@ Agents now read our repositories alongside people. They need explicit, current g
 
 Without a shared model, docs drift, duplicate, and land in the wrong place. Three problems show up repeatedly:
 
-- **Blurry lines.** Architecture rationale ends up in product docs, and strategy ends up in setup guides.
+- **Blurry lines.** This is a common industry pattern rather than one we have observed in SkLC. When documentation types are not kept distinct, "the different kinds of documentation bleed into each other" ([Diátaxis: the map](https://diataxis.fr/map/)). Explanation in particular "tends to be scattered in small parcels in other sections" ([Diátaxis: explanation](https://diataxis.fr/explanation/)), so rationale and background end up inside setup and task guides. Established guidance says those guides should not have to explain concepts and should link to them instead ([Diátaxis: how-to guides](https://diataxis.fr/how-to-guides/); [Fuchsia: documentation types](https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/docs/contribute/docs/documentation-types.md)).
 - **Drift.** Guides that live away from the code go stale quietly. Parallel human and agent docs diverge, and that is agentic debt.
 - **Forgotten audiences.** Security reviewers and agents are often missed. They are also the two most likely to block or break things.
 

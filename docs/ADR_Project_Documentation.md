@@ -14,7 +14,7 @@ We will organize project documentation into three audience-based types (product,
 
 ## Context
 
-The repositories our team maintains (AI4SDLC, skills, SkLC, and others) are run like open-source efforts to serve adopters across the DoW through the AI4SDLC plays site. Each repository needs a common README.md entry point for its readers. Other Code-dot-mil teams may adopt this guidance; it is a recommendation for them, not a requirement.
+The repositories our team maintains (AI4SDLC, skills, SkLC, and others) are run like open-source efforts to serve adopters across the DoW through the AI4SDLC plays site. Each repository and product directory/package needs a common README.md entry point for its readers. Other Code-dot-mil teams may adopt this guidance; it is a recommendation for them, not a requirement.
 
 The team already thinks in three kinds of documentation: product, engineering, and end user. What we have not written down is where each kind lives, who it serves, and how the README fits.
 

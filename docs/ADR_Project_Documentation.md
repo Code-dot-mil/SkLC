@@ -18,7 +18,7 @@ The repositories our team maintains (AI4SDLC, skills, SkLC, and others) are run 
 
 The team already thinks in three kinds of documentation: product, engineering, and end user. What we have not written down is where each kind lives, who it serves, and how the README fits.
 
-Agents now read our repositories alongside people. They need explicit, current guidance, and they act on stale docs with full confidence.
+Agents read our repositories alongside people. They need explicit and current guidance.
 
 ## Motivation
 

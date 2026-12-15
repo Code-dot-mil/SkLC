@@ -78,10 +78,15 @@ Download the package for your chosen path from [GitHub Releases](https://github.
 - [Contributing](CONTRIBUTING.md) covers source development, tool installation, local checks, and generated files. Start here to make or suggest changes to any portion of the SkLC.
 - [Agent instructions](AGENTS.md) describe how agents should work in this repository.
 
-## Security
+### Security
 
-Review the [assessment scope and limits](products/assessment-kit/README.md#review-scope) and the [governance process](GOVERNANCE.md) when evaluating SkLC. For reporting instructions, see the [security policy](SECURITY.md).
+- [Security policy](SECURITY.md) explains how to report a security issue.
+- [Assessment scope and limits](products/assessment-kit/README.md#review-scope) describes what the assessment kit reviews.
 
-## License and governance
+### Governance
 
-The repository has yet to publish a project-wide license. [Governance](GOVERNANCE.md) explains who reviews skill changes, how assessment evidence is used, and who approves publication.
+- [Governance](GOVERNANCE.md) explains who reviews skill changes, how reviewers use assessment evidence, and who approves publication.
+
+### License
+
+- The repository has yet to publish a project-wide license.

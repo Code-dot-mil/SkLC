@@ -58,7 +58,7 @@ Each audience has a clear entry point, so nobody has to hunt. The README states 
 | New users | How do I try it fast? | End user | README: Get started |
 | Practitioners | How do I use it day to day? | End user | AI4SDLC plays site |
 | Contributors | How do I change it safely? | Engineering | CONTRIBUTING.md, ARCHITECTURE.md |
-| Maintainers | Why is it built this way? | Engineering | docs/adr/, plus keeping Status honest |
+| Maintainers | Why is it built this way? | Engineering | decisions.md and linked ADRs, plus keeping Status honest |
 | Security and compliance reviewers | Is it safe and properly governed? | Product and engineering | SECURITY.md, License and governance |
 | Agents | How should I carry out a task in this repository, and how do I verify that it's done? | All, mostly engineering | AGENTS.md, linking to canonical files |
 
@@ -92,7 +92,7 @@ Minimal path to running it. Link to full setup.
 -> Install and reference docs in this repo; practice guidance on the AI4SDLC plays site
 
 ## Contribute
--> CONTRIBUTING.md, ARCHITECTURE.md, docs/adr/
+-> CONTRIBUTING.md, ARCHITECTURE.md, decisions.md
 
 ## Security
 -> SECURITY.md
@@ -119,7 +119,7 @@ We chose audience-based types because each type gets a clear owner and a clear r
 ### What gets better
 
 - Every reader, human or agent, has one clear entry point.
-- Decisions and their rationale have a durable home in docs/adr/.
+- Decisions have a current index in decisions.md: what was decided, a one-line why, its status, and a link. Significant decisions, especially cross-repository ones, get their own short ADR behind that entry. When a decision changes, a new ADR supersedes the old one rather than editing it, so each decision can be revisited individually with its history intact ([Fowler](https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html); [Microsoft](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)). The index answers which decisions still apply. This follows the AI4SDLC [documentation play](https://code.mil/AI4SDLC/plays/documentation-play/), which names ADRs as a core Develop-phase artifact, and the practice of recording decisions with their rationale in [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html) (§6.10), [Tyree and Akerman (IEEE Software, 2005)](https://ieeexplore.ieee.org/document/1407822), and Jansen and Bosch (WICSA 2005).
 - Writing things down for agents also improves onboarding for people, since it replaces hallway knowledge.
 
 ### What gets harder, and how we handle it
@@ -131,7 +131,8 @@ We chose audience-based types because each type gets a clear owner and a clear r
 ## Follow-up actions
 
 - [ ] Restructure each repository README to the skeleton above (#TBD)
-- [ ] Add/validate CONTRIBUTING.md, ARCHITECTURE.md, SECURITY.md, and docs/adr/ where missing (#TBD)
+- [ ] Add/validate CONTRIBUTING.md, ARCHITECTURE.md, and SECURITY.md where missing (#TBD)
+- [ ] Draft one-page ADR guidance and template (context, decision, consequences, status), and add a one-line why to each decisions.md entry (#TBD)
 - [ ] Validate contents of AGENTS.md; keep it thin that links to canonical files (#TBD)
 - [ ] Publishing approach for end-user guides will be on AI4SDLC play site (#TBD)
 - [ ] Name the deciders and move this ADR to Accepted

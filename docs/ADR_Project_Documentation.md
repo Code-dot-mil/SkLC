@@ -22,11 +22,11 @@ Agents now read our repositories alongside people. They need explicit, current g
 
 ## Motivation
 
-Without a shared model, docs drift, duplicate, and land in the wrong place. Three problems show up repeatedly:
+Without a shared model, docs drift, duplicate, and land in the wrong place. Three problems recur in documentation; two are visible in SkLC today:
 
 - **Blurry lines.** This is a common industry pattern rather than one we have observed in SkLC. When documentation types are not kept distinct, "the different kinds of documentation bleed into each other" ([Diátaxis: the map](https://diataxis.fr/map/)). Explanation in particular "tends to be scattered in small parcels in other sections" ([Diátaxis: explanation](https://diataxis.fr/explanation/)), so rationale and background end up inside setup and task guides. Established guidance says those guides should not have to explain concepts and should link to them instead ([Diátaxis: how-to guides](https://diataxis.fr/how-to-guides/); [Fuchsia: documentation types](https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/docs/contribute/docs/documentation-types.md)).
 - **Drift.** Summaries and copies drift from their source, even inside the same repository. After [#116](https://github.com/Code-dot-mil/SkLC/pull/116), two SkLC docs kept describing the old adjudication scope; checksum instructions copied across three product docs had diverged. Agent instruction files face the same risk and tend to grow until they contradict themselves ([Thoughtworks](https://www.thoughtworks.com/en-sg/radar/techniques/agent-instruction-bloat)).
-- **Forgotten audiences.** Security reviewers and agents are often missed. They are also the two most likely to block or break things.
+- **Forgotten audiences.** SkLC's [PERSONAS.md](PERSONAS.md) describes five readers; none is a security or compliance reviewer or an agent, and the repository has no SECURITY.md.
 
 The "why" behind decisions is the first thing lost. A clear home for it guards against architectural amnesia.
 

@@ -124,7 +124,7 @@ We chose audience-based types because each type gets a clear owner and a clear r
 
 ### What gets harder, and how we handle it
 
-- **End-user guides can drift from releases.** We will either keep guide source in the repo and publish it to the plays site, or tag each guide with the release it was validated against. The README links to that version.
+- **Practice guidance and product docs can fall out of step.** Plays hold general practice guidance, so they don't gate product releases and their review timelines don't affect them. Release-bound docs stay in each product repo. Plays link to product docs rather than repeating their steps, so a product change rarely requires a play change.
 - **The README needs discipline.** Content creeping into the README gets moved to its proper home during review.
 - **AGENTS.md can grow into a second doc set.** We keep it to operational specifics and links only.
 
@@ -134,5 +134,4 @@ We chose audience-based types because each type gets a clear owner and a clear r
 - [ ] Add/validate CONTRIBUTING.md, ARCHITECTURE.md, and SECURITY.md where missing (#TBD)
 - [ ] Draft one-page ADR guidance and template (context, decision, consequences, status), and add a one-line why to each decisions.md entry (#TBD)
 - [ ] Validate contents of AGENTS.md; keep it thin that links to canonical files (#TBD)
-- [ ] Publishing approach for end-user guides will be on AI4SDLC play site (#TBD)
 - [ ] Name the deciders and move this ADR to Accepted

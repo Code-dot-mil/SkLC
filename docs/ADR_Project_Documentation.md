@@ -2,7 +2,7 @@
 
 Dec 7, 2026
 
-We will organize project documentation into three audience-based types (product, engineering, end user), use the README as the seam between product and engineering, and publish end-user guides on the AI4SDLC plays site.
+We will organize project documentation into three audience-based types (product, engineering, end user), use the README as the seam between product and engineering, publish practice guidance on the AI4SDLC plays site, and keep release-bound end-user docs with each product.
 
 | Field | Value |
 | --- | --- |
@@ -89,7 +89,7 @@ What it does. What it deliberately doesn't.
 Minimal path to running it. Link to full setup.
 
 ## Use it
--> End-user guides on the AI4SDLC plays site (versioned link)
+-> Install and reference docs in this repo; practice guidance on the AI4SDLC plays site
 
 ## Contribute
 -> CONTRIBUTING.md, ARCHITECTURE.md, docs/adr/

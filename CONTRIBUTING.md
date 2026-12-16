@@ -19,6 +19,8 @@ Exchange-site developers maintain:
 
 Skill packages under `products/skill-bundle/` are exchange content. Treat changes there as skill contributions, not exchange-site platform changes.
 
+The root `skills.sh.json` declares `products/skill-bundle/` for Skills CLI discovery. Keep repository maintainer skills under `.agents/skills/` marked with `metadata.internal: "true"` so normal `npx skills@1.9.0 add Code-dot-mil/SkLC` discovery exposes only the bundle. This metadata controls CLI discovery, not access to repository files or local agent invocation. To check discovery from this checkout without installing skills, run `npx skills@1.9.0 add . --list`; expect only the four bundle skills. Consumer installation steps belong in the [bundle guide](products/skill-bundle/README.md#install-with-the-skills-cli).
+
 For skill changes, follow [PR assessment review](CI.md#pull-request-assessment-review). Run the assessment in an approved environment and commit matching evidence with the changed skill. Local generation also requires current evidence. Keep report pairs with their exact skill content; do not hand-edit evidence to make generation pass.
 
 ## First-Time Setup

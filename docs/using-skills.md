@@ -1,37 +1,20 @@
-# Using a skill
+# Using Skills
 
-An [AI agent](https://code.mil/AI4SDLC/plays/ai-autonomy_continuum_play/#22-what-is-an-ai-agent) is an application that can follow instructions and use tools to carry out work. A skill gives an AI agent reusable instructions for a task. You supply your goal and the information it needs; the skill describes a process for the agent to follow. You still need to review the result.
+## Find the right Skill
 
-For example, a team could leverage a skill to provide descriptions of code changes. Instead of the developer authoring change note by hand, a skill can help. SkLC's supplied bundle contains skills for software tasks.
+Open the [SkLC Skill Exchange](https://code-dot-mil.github.io/skills/). Choose a skill and read its description to see whether it fits your task.
 
-## Where to find skills
+Each skill page shows its security assessment under **Assessment Evidence**, and the [bundle assessment guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/skill-bundle-assessments/README.md#read-the-included-summary) explains how to read the results.
 
-To learn about what a skill can do, you do not need to install anything or run specialized commands. If your organization has a **Skill Exchange**, open that website to browse descriptions, read instructions and assessment results, and download skills.
+## Download and install
 
-The skills involved in the OOTB skills exchange cover Python code review, unit tests, inline documentation, and change descriptions. Choose based on the task you need help with; these packages may not fit your work. [Four skill descriptions](../products/skill-bundle/README.md)
+On the skill's page, select **Download skill package** to save its ZIP file. For the full bundle, download `skill-bundle-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases) and follow the installation instructions in the `README.md` inside the ZIP.
 
-## Prerequisites for using a skill
+Extract the ZIP and copy the entire folder containing `SKILL.md` into your coding agent's skills directory. The list below shows the skills directories for common coding agents. Each path is relative to the root of your project.
 
-A skill is a package of instructions, sometimes with scripts, examples, or other supporting files. Its main instruction file is named `SKILL.md`; it is a text document you can read. The package is used by an agent application, rather than an application you can run by itself.
+- **OpenAI Codex:** `.agents/skills/` — [Codex project skills](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+- **Claude Code:** `.claude/skills/` — [Claude Code skill locations](https://code.claude.com/docs/en/skills#choose-where-skills-load)
+- **GitHub Copilot:** `.github/skills/` — [Add an existing skill to Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills#adding-a-skill-that-someone-else-has-created)
+- **Gemini CLI:** `.gemini/skills/` — [Gemini CLI skill locations](https://geminicli.com/docs/cli/skills/#discovery-tiers)
 
-If you do not already have an agent harness, ask your organization which one is appropriate for your work. You do not need to set up a website or assessment tools just to use a skill.
-
-Before downloading or installing a skill, answer these questions:
-
-- **What else does the skill need?** Check for required applications, accounts, files, and permissions.
-- **Can you use it with your information?** Follow your organization's rules for the AI harness and the information you provide. Check what the skill asks the agent to access or do.
-- **Can your harness use it?** Check whether your agent harness supports this skill format and where it expects skill packages. Support and installation steps vary between applications; a chat application's ability to accept text does not establish skill support.
-- **What did the assessment cover?** Read the findings and review limitations alongside the skill. For the supplied bundle, see [how to read the assessment results](../products/skill-bundle-assessments/README.md#read-the-included-summary).
-- **Does it fit your task?** Read its purpose, expected inputs, and the result it is meant to produce.
-
-## Install and try a skill
-
-Once you have chosen a suitable skill and have an approved agent harness, follow the agent harness installation instruction for installing skills. Keep the complete skill folder together, including supporting files.
-
-There are multiple approaches for downloading skills including one at a time from a skill exchange or via the SkLC prepackaged bundle of skills [bundle installation guide](../products/skill-bundle/README.md).
-
-Confirm that the agent recognizes the installed skill. Then try a small task whose result you can check. Name the skill in your request and explain the outcome you want. For the code change description example, that might be: “Create a description for this pull request for this feature branch.”
-
-Review the result against the original information and your goal before relying on it. Check any proposed action before allowing the agent to carry it out. If the skill misses something or produces an incorrect result, record what you asked, what happened, and what you expected, and share that feedback with its author. Changes to a skill or the agent can change its behavior, so check again when either is updated.
-
-Organizations and teams should make intentional decisions on the use of skills for any shared repositories. If skills usage is agreed to, org/team skills should be added to the repository and subjected to normal version control. To understand how organization create, check, share, and maintain skills, return to the [skill lifecycle](../README.md#the-skill-lifecycle).
+Once you add the skill to your project, name the skill in your prompt and describe the task you want your coding agent to perform.

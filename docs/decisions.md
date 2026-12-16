@@ -59,7 +59,7 @@ Record any requested supporting file that cannot be read and withhold a safe ver
 
 ## 8. Bundled skill release criteria
 
-For SkLC maintainers, pull request, main branch, and release CI require a **Safe to use** adjudication matching the exact contents of every bundled skill before building exchange previews or preparing a release. We follow our own advise in publishing or distributing a skill only after it has received both a favorable adjudication and [human review](../GOVERNANCE.md#from-proposed-change-to-published-evidence).
+For SkLC maintainers, pull request, main branch, and release CI require a **Safe to use** adjudication matching the exact contents of every bundled skill before building exchange previews or preparing a release. We follow our own advise in publishing or distributing a skill only after it has received both a favorable adjudication and [human review](../GOVERNANCE.md#to-add-or-update-skills).
 
 Operators may decide whether to publish a skill whose current assessment recommends caution. If they publish it, the exchange displays the assessment. Operators can require human review after the site is built and before publication.
 

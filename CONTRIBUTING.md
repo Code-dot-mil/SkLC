@@ -1,6 +1,6 @@
 # Contributing to SkLC
 
-- **Add or change a bundled skill.** If you’re working in `products/skill-bundle/`, follow the [skill review and approval process](GOVERNANCE.md#from-proposed-change-to-published-evidence) and the [pull request assessment guide](CI.md#pull-request-assessment-review).
+- **Add or change a bundled skill.** If you’re working in `products/skill-bundle/`, follow the [skill review and approval process](GOVERNANCE.md#to-add-or-update-skills) and the [pull request assessment guide](CI.md#pull-request-assessment-review).
 - **Change the SkLC platform.** For changes to the exchange, CI, deployment tools, or project documentation, see the [development scope](#development-scope) below and follow the [coding standards](CODING_STANDARDS.md).
 
 For product ownership, source layout, composition, CI, and test boundaries, apply the normative [product-boundary contract](docs/product-boundaries.md) when planning, implementing, and reviewing contributions.

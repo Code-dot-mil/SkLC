@@ -142,14 +142,8 @@ def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
             if not is_current_assessment(evidence, digest, static_only=False):
                 raise ValueError(f"Upstream assessment is not current: {name}")
     manifest = {name: hashlib.sha256(content).hexdigest() for name, content in files.items()}
-    files["operator-manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+    files["kit-managed-files.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
 
-    # Seed the installed catalog from the same verified bytes as the bundled reference.
-    files.update({
-        name.removeprefix("upstream/"): content
-        for name, content in files.items()
-        if name.startswith(("upstream/skills/", "upstream/evidence/"))
-    })
     return write_zip(output_dir / f"deployment-kit-operator-{version}.zip", files)
 
 

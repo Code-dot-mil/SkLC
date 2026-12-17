@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
@@ -11,7 +12,7 @@ from urllib.parse import quote
 from zipfile import BadZipFile, ZipFile
 
 UPSTREAM = "Code-dot-mil/SkLC"
-MANIFEST = "operator-manifest.json"
+MANIFEST = "kit-managed-files.json"
 
 
 def download(tag: str, directory: Path) -> Path:
@@ -61,7 +62,7 @@ def write_file(root: Path, name: str, data: bytes) -> None:
     path.write_bytes(data)
 
 
-def stage_upgrade(root: Path, archive: Path, version: str, staging: Path) -> bool:
+def prepare_upgrade(root: Path, archive: Path, version: str, staging: Path) -> tuple[bytes, list[str]]:
     before = staging / "before"
     after = staging / "after"
     manifest = root / MANIFEST
@@ -69,6 +70,7 @@ def stage_upgrade(root: Path, archive: Path, version: str, staging: Path) -> boo
         raise ValueError(f"An installed Operator kit with {MANIFEST} is required")
     installed_manifest = manifest.read_bytes()
     installed = read_manifest(installed_manifest)
+    conflicts = []
 
     with ZipFile(archive) as kit:
         paths = kit.namelist()
@@ -83,40 +85,44 @@ def stage_upgrade(root: Path, archive: Path, version: str, staging: Path) -> boo
             path = root / name
             if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent != root):
                 raise ValueError(f"Kit path contains a symbolic link: {name}")
-            if name in installed:
-                if not path.is_file() or hashlib.sha256(data := path.read_bytes()).hexdigest() != installed[name]:
-                    raise ValueError(f"Installed kit file was modified or removed: {name}")
-                write_file(before, name, data)
-            elif path.exists():
-                raise ValueError(f"New kit file would overwrite a client path: {name}")
-            if name in incoming:
-                data = kit.read(name)
-                if hashlib.sha256(data).hexdigest() != incoming[name]:
-                    raise ValueError(f"Archive file does not match its manifest: {name}")
-                write_file(after, name, data)
+            if path.exists() and (name not in installed or not path.is_file()):
+                raise ValueError(f"Kit path collides with a client-owned file or directory: {name}")
+            local = path.read_bytes() if path.is_file() else None
+            local_hash = hashlib.sha256(local).hexdigest() if local is not None else None
+            base_hash = installed.get(name)
+            target_hash = incoming.get(name)
+            target = kit.read(name) if target_hash is not None else None
+            if target is not None and hashlib.sha256(target).hexdigest() != target_hash:
+                raise ValueError(f"Archive file does not match its manifest: {name}")
+
+            if target_hash == base_hash or target_hash == local_hash:
+                continue
+            if local_hash != base_hash:
+                conflicts.append(name)
+            if local is not None:
+                write_file(before, name, local)
+                shutil.copymode(path, before / name)
+            if target is not None:
+                write_file(after, name, target)
+                if local is not None:
+                    shutil.copymode(path, after / name)
 
     write_file(before, MANIFEST, installed_manifest)
     write_file(after, MANIFEST, incoming_manifest)
-    # Git checks the complete patch before applying it to the checkout and index.
     patch = subprocess.run(
         ["git", "diff", "--no-index", "--binary", "--no-renames", "--no-color",
-         "--src-prefix=a/", "--dst-prefix=b/", "--", "before", "after"],
+         "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "--", "before", "after"],
         cwd=staging, capture_output=True,
     )
-    if patch.returncode == 0:
-        return False
-    if patch.returncode != 1 or not patch.stdout:
+    if patch.returncode not in (0, 1) or (patch.returncode == 1 and not patch.stdout):
         raise ValueError(f"Could not prepare the upgrade patch: {patch.stderr.decode(errors='replace').strip()}")
-    subprocess.run(
-        ["git", "apply", "-p2", "--index", "--whitespace=nowarn"],
-        cwd=root, input=patch.stdout, check=True,
-    )
-    return True
+    return patch.stdout, conflicts
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", required=True, help="Exact published SkLC tag, such as v1.4.0")
+    parser.add_argument("--apply", action="store_true", help="Stage the reviewed upgrade in Git")
     args = parser.parse_args()
     identifier = r"[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*"
     if not re.fullmatch(rf"v[0-9]+\.[0-9]+\.[0-9]+(?:-{identifier})?(?:\+{identifier})?", args.tag):
@@ -132,14 +138,27 @@ def main() -> None:
         with tempfile.TemporaryDirectory(prefix="operator-upgrade-") as temporary:
             staging = Path(temporary)
             archive = download(args.tag, staging)
-            changed = stage_upgrade(root, archive, args.tag[1:], staging)
+            patch, conflicts = prepare_upgrade(root, archive, args.tag[1:], staging)
+        if patch:
+            command = ["git", "apply", "-p2", "--index", "--whitespace=nowarn"]
+            if not args.apply:
+                command.append("--check")
+            subprocess.run(command, cwd=root, input=patch, check=True)
     except (OSError, KeyError, ValueError, BadZipFile, subprocess.CalledProcessError) as error:
-        parser.exit(1, f"Upgrade failed: {error}\n")
+        parser.exit(1, f"Upgrade stopped: {error}\n")
 
-    if changed:
-        print(f"Staged {args.tag}. Review git diff --cached before committing.")
-    else:
+    if conflicts:
+        print("The operator and the release changed these files differently:")
+        for name in conflicts:
+            print(f"  {name}")
+    if not patch:
         print(f"The installed kit already matches {args.tag}.")
+    elif args.apply:
+        print(f"Staged {args.tag}. Review git diff --cached before committing.")
+        if conflicts:
+            print("The release versions of the listed paths are staged. Keep, restore, or edit them before committing.")
+    else:
+        print("No changes staged. Run with --apply to stage the release for review.")
 
 
 if __name__ == "__main__":

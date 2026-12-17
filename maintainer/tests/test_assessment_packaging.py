@@ -120,7 +120,6 @@ def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
         assert archive.read(f"skills/{name}/SKILL.md") == committed_skill
     with ZipFile(tmp_path / "deployment-kit-operator-1.2.3.zip") as archive:
         assert archive.read(f"upstream/skills/{name}/SKILL.md") == committed_skill
-        assert archive.read(f"skills/{name}/SKILL.md") == committed_skill
         assert archive.read(".github/workflows/pages.yml") == (
             source / "products/deployment-kit/operator/ci/github/pages.yml"
         ).read_bytes()
@@ -132,12 +131,12 @@ def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
             for report in ("skillspector.json", "adjudication.json"):
                 expected_report = reports.read(f"{name}/{report}")
                 assert archive.read(f"upstream/evidence/{name}/{report}") == expected_report
-                assert archive.read(f"evidence/{name}/{report}") == expected_report
-        manifest = json.loads(archive.read("operator-manifest.json"))
+        assert not any(path.startswith(("skills/", "evidence/")) for path in archive.namelist())
+        manifest = json.loads(archive.read("kit-managed-files.json"))
         assert manifest == {
             path: hashlib.sha256(archive.read(path)).hexdigest()
             for path in archive.namelist()
-            if path != "operator-manifest.json" and not path.startswith(("skills/", "evidence/"))
+            if path != "kit-managed-files.json"
         }
         assert archive.read("scripts/upgrade-operator.py")
     site = tmp_path / "built-site"

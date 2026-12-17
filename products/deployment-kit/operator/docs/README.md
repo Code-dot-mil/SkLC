@@ -4,14 +4,26 @@ The Operator kit lets your team assess a catalog of agent skills and publish a w
 
 An assessment scans the skill and asks a configured model to review the findings in context. That second review is called adjudication. A completed review may still identify problems or limits to what was checked.
 
-## Deploy the starter catalog on GitHub Pages
+The kit supports GitHub Pages and GitLab Pages. Start with the instructions for your host. Both deployment paths serve the skills you select for your live catalog.
+
+## Deploy on GitHub Pages
 
 1. Download `deployment-kit-operator-<version>.zip` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases). Compare its SHA-256 with GitHub's digest for the asset, then extract it into its own directory.
-2. Create an empty GitHub repository. Copy the extracted kit into its checkout, including hidden files such as `.github/` and `.gitignore`. Commit and push the kit to the repository's default branch.
+2. Create an empty GitHub repository. Copy the extracted kit into its checkout, including hidden files such as `.github/` and `.gitignore`. Choose the skills to publish using the example below, then commit and push the kit to the repository's default branch.
 3. In **Settings → Pages**, select **GitHub Actions** as the publishing source. Confirm that your plan supports Pages for the repository and that the site has the intended visibility. See [GitHub Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 4. In **Actions → Operator site**, run the workflow on the default branch. Open the URL from the deployment job. Check the catalog, a skill detail page, its ZIP, and both assessment downloads.
 
-The ZIP contains the starter skills and their matching assessments, so the GitHub workflow can build with GitHub-hosted runners and without a scanner or model credentials. Pull requests and pushes build the site for validation. The manual workflow publishes it.
+To publish a bundled skill, copy its complete package and matching assessment pair from `upstream/` while in the installed kit:
+
+```sh
+mkdir -p skills evidence
+cp -R upstream/skills/python-secure-code-review skills/
+cp -R upstream/evidence/python-secure-code-review evidence/
+```
+
+Repeat for each bundled skill you want to publish. With matching committed reports, the workflow builds without a scanner or model credentials. Pull requests and pushes build the site for validation. The manual workflow publishes it.
+
+The workflow uses `ubuntu-latest` by default. Set the optional `OPERATOR_RUNNER` Actions variable to use a different runner label. The supplied workflow routes fork pull requests to `ubuntu-latest`. For public repositories, keep self-hosted runners unavailable in repository and runner-group settings.
 
 To display a notice above the catalog and skill pages, set the optional `OPERATOR_SITE_NOTICE` Actions variable to the full message. The same environment variable works for a local or GitLab build.
 
@@ -23,8 +35,8 @@ The kit separates your live content from the included upstream components:
 
 | Path | Purpose |
 | --- | --- |
-| `skills/` | Your live catalog: complete skill folders you choose to serve. A fresh kit includes the starter catalog. |
-| `evidence/` | Matching assessment reports for those skills. The kit includes the starter report pairs. |
+| `skills/` | Your live catalog: complete skill folders you choose to serve. Create this directory for your selected packages. |
+| `evidence/` | Matching assessment reports for those skills. Create this directory for their reports. |
 | `upstream/` | Included skills and reports you may choose to copy into the live catalog. |
 | `site/` and `src/` | Website source and the runtime that turns skills and reports into site inputs. |
 | `assessment/` | Bundled assessment kit as an installable Python package (a wheel), its installation requirement, and the scanner-image recipe. |
@@ -76,14 +88,15 @@ metadata:
 
 Tags also accept a comma-separated string.
 
-A fresh installation serves the supplied skills. To restore a missing supplied skill or select one from a later kit, copy its package and matching report pair together. For example:
+To publish a supplied skill, copy its package and matching report pair together. For example:
 
 ```sh
+mkdir -p skills evidence
 cp -R upstream/skills/python-secure-code-review skills/
 cp -R upstream/evidence/python-secure-code-review evidence/
 ```
 
-Remove any starter skills you do not intend to serve together with their report pairs. Review same-named live packages before replacing them. Your new or changed skills can be assessed by the pipeline; they do not need pre-existing reports. Existing reports are reused only when eligible for the exact contents and requested scan mode.
+Review same-named live packages before replacing them. Your new or changed skills can be assessed by the pipeline; they do not need pre-existing reports. Existing reports are reused only when eligible for the exact contents and requested scan mode.
 
 For ongoing skill additions and changes, we recommend human MR approval before merging into your local catalog as the acceptance gate. Assessment results inform that decision; a successful pipeline does not constitute acceptance. Your organization may choose another acceptance process. Configure GitLab branch protection and approval rules to support your chosen process; the kit does not configure them.
 
@@ -213,15 +226,22 @@ Use Python 3.12+, Git, and [GitHub CLI](https://cli.github.com/) authenticated w
 tag=vX.Y.Z
 git switch -c "operator-$tag"
 python3 scripts/upgrade-operator.py --tag "$tag"
+python3 scripts/upgrade-operator.py --tag "$tag" --apply
 git diff --cached --stat
 git diff --cached
 ```
 
-The upgrader downloads the Operator ZIP for that tag and verifies it against the SHA-256 digest on the release. It checks the installed kit files against `operator-manifest.json` before staging replacements and removals in Git. Commit the manifest with the kit. Keep client files at paths outside the manifest and use repository variables for settings such as `OPERATOR_SITE_NOTICE`.
+The upgrader verifies the published ZIP's SHA-256 digest in both modes. The first command reports overlapping changes and leaves the checkout and index untouched. The second repeats those checks and stages the upgrade. Commit your edits before checking or applying an upgrade.
 
-An upgrade preserves the live `skills/` and `evidence/` directories. New bundled content arrives under `upstream/`. To deploy a bundled skill update, copy the complete package and its matching report pair into the live catalog and review them together.
+The upgrader compares each managed path with its last shipped hash in `kit-managed-files.json`. It preserves local-only edits and stages release changes. If both sides changed a file differently, `--apply` stages the release version and lists the path for review. Resolve each listed path before committing:
 
-If a managed file has been customized, the upgrader stops and reports its path. Move the customization into client-owned configuration or reconcile it manually in the upgrade branch before deploying. A kit that predates the manifest needs a one-time migration. Start from a verified new kit in a separate checkout. Replace its seeded `skills/` and `evidence/` directories with your existing live directories, then carry over your client settings. Review the resulting change against the deployed instance before replacing it.
+- To take the release's version, leave the staged change in place.
+- To keep the version from your current commit, run `git restore --source=HEAD --staged --worktree -- <path>`.
+- To combine both versions, edit the file and run `git add -- <path>`.
+
+Keep the new `kit-managed-files.json` staged so later upgrades can recognize the edits you kept. Live `skills/` and `evidence/` remain client-owned. To promote a bundled skill update from `upstream/`, copy the complete package and matching report pair into the live catalog.
+
+A checksum mismatch, invalid manifest, symlink on a managed path, or collision with a client-owned file stops the upgrade before staging. Retry a failed download, restore the manifest from the commit that installed the kit, or resolve a reported path collision in Git before retrying. For an installation that predates the manifest, start from a verified new kit in a separate checkout and bring over your live catalog, evidence, and client settings. Review the migration diff before deployment.
 
 Review the staged diff, including dependency and workflow changes, then commit it. For GitHub Pages, open a pull request and verify its build before merging. Run **Operator site** on the default branch after merging. For GitLab, open a merge request and [verify the build locally](#run-locally) before merging. Review changes under `assessment/container/` before running the default-branch pipeline. If the scanner or runtime image changed, rebuild and publish the image using the [image guide](../containers/assessment/README.md), then update `ASSESSMENT_IMAGE` to the verified digest.
 

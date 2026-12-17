@@ -39,7 +39,7 @@ Define all assessment-kit exception types in `skill_assessment/errors.py`. Comma
 
 ## 6. Assessment distribution
 
-Publish the assessment-kit wheel as a separate download alongside the ZIPs in each [authorized SkLC release](../CI.md#prepare-a-draft). This lets users install the assessment CLI independently of the skill bundle and deployment kits in a python native way.
+Publish the assessment-kit wheel as a separate download alongside the ZIPs in each [authorized SkLC release](releasing.md#prepare-a-draft). This lets users install the assessment CLI independently of the skill bundle and deployment kits in a python native way.
 
 Use one SkLC release version for all artifacts. A shared version lets users identify the downloads that were prepared together.
 

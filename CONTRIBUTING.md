@@ -1,6 +1,6 @@
 # Contributing to SkLC
 
-- **Add or change a bundled skill.** If you’re working in `products/skill-bundle/`, follow the [skill review and approval process](GOVERNANCE.md#to-add-or-update-skills) and the [pull request assessment guide](CI.md#pull-request-assessment-review).
+- **Add or change a bundled skill.** If you’re working in `products/skill-bundle/`, follow the [skill review and approval process](GOVERNANCE.md#to-add-or-update-skills).
 - **Change the SkLC platform.** For changes to the exchange, CI, deployment tools, or project documentation, see the [development scope](#development-scope) below and follow the [coding standards](CODING_STANDARDS.md).
 
 For product ownership, source layout, composition, CI, and test boundaries, apply the normative [product-boundary contract](docs/product-boundaries.md) when planning, implementing, and reviewing contributions.
@@ -52,7 +52,7 @@ Run these commands from the repository root.
 
 Run `just generate` from the repository root before starting the site’s development server or building with npm. `just build` already runs this step. You can run lint and tests without generating site data.
 
-Generation uses the assessment evidence in `products/skill-bundle-assessments/`. For each skill, that means the scanner report (`skillspector.json`) and the review of its findings (`adjudication.json`). You can generate the site from current reports without installing the scanner or configuring credentials. If any reports are missing or no longer match the skills, refresh them using the [pull request assessment guide](CI.md#pull-request-assessment-review).
+Generation uses the assessment evidence in `products/skill-bundle-assessments/`. For each skill, that means the scanner report (`skillspector.json`) and the review of its findings (`adjudication.json`). You can generate the site from current reports without installing the scanner or configuring credentials. If any reports are missing or no longer match the skills, refresh them using the [skill assessment steps](GOVERNANCE.md#to-add-or-update-skills).
 
 For different input folders, see [Run locally in the Operator guide](products/deployment-kit/operator/docs/README.md#run-locally). For how the reports and skill files become a website, see [How skills become an exchange](docs/architecture.md#how-skills-become-an-exchange).
 
@@ -85,6 +85,16 @@ npm --prefix products/deployment-kit/operator/site run build
 
 You can reuse the generated data for later builds. Run `just generate` again when the skills, assessment reports, or generator change.
 
+## Local packaging
+
+After [development setup](#first-time-setup), run this command from the repository root to package the committed skills into `release/skill-bundle.zip`.
+
+```sh
+PYTHONPATH=maintainer/src python -m sklc_maintainer.packaging bundle --output release/skill-bundle.zip
+```
+
+The packaging tool also supports `assessments`, `operator`, and `prebuilt`. Use each subcommand's `--help` for its inputs. See [product boundaries](docs/product-boundaries.md) for what belongs in each download.
+
 ## CI Changes
 
 Maintainers use GitHub Actions to check SkLC changes and build releases. Keep those workflows self-contained under `.github/workflows/`.
@@ -97,7 +107,7 @@ When changing CI:
 - Keep customer deployment image registry, repository, tag, and full-image override variables configurable.
 - Use generic CI variable names for deployment settings. Keep organization-specific URLs in variable values.
 - Keep Python and site checks on pull requests and pushes to `main`. Catalog and site builds must not run assessments.
-- Keep dependency-vulnerability triage in GitHub Security. Use the existing Dependabot backlog for this work.
+- Follow the [dependency vulnerability management policy](SECURITY.md#dependency-vulnerability-management) for Dependabot alerts.
 - Validate changed workflow YAML and run the relevant [local lint checks](docs/linting.md) before pushing.
 
 ## Generated Files

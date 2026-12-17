@@ -73,7 +73,7 @@ Download the package for your chosen path from [GitHub Releases](https://github.
 ## Project documentation
 
 - [Architecture](docs/architecture.md) explains how the products fit together and how skills and reports become a website.
-- [CI and releases](CI.md) explains validation, development-preview downloads, and release preparation.
+- [CI](CI.md) explains validation and preview artifacts. [Releasing SkLC](docs/releasing.md) covers draft preparation and publication.
 - [Product decisions](docs/decisions.md) records the decisions in effect and their rationale.
 - [Contributing](CONTRIBUTING.md) covers source development, tool installation, local checks, and generated files. Start here to make or suggest changes to any portion of the SkLC.
 - [Agent instructions](AGENTS.md) describe how agents should work in this repository.

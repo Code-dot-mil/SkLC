@@ -6,7 +6,7 @@
 
 3. **Respect component ownership.** Keep implementation and tests with the component that owns the behavior. Reuse a supported API when it already meets the requirement. Share code when its callers depend on the same rules and should change together. Follow the [product boundaries](docs/product-boundaries.md) when a change spans components.
 
-4. **Preserve public interfaces.** Preserve supported interfaces when refactoring. If a change requires breaking compatibility, explain why the existing behavior cannot be preserved and document how affected callers should adapt.
+4. **Preserve public interfaces.** Preserve supported interfaces, including output and exit statuses on success and failure. If a change requires breaking compatibility, explain why the existing behavior cannot be preserved and document how affected callers should adapt.
 
 5. **Validate inputs before changing state.** Check external data before using it to produce output. For example, verify that an assessment matches the current skill revision before including it in the catalog. When replacing a generated file, keep the last valid copy until its replacement is ready.
 

@@ -73,3 +73,19 @@ The README serves both people exploring AI-assisted work and teams choosing amon
 **Success:** Locates the owning component, completes development setup, runs applicable checks, and proposes a focused change with appropriate documentation.
 
 **Reading path:** [Architecture](architecture.md) → [Contributing](../CONTRIBUTING.md) → [lint setup](linting.md) and task-relevant references.
+
+## A security or compliance reviewer
+
+**Goal:** Find the evidence their organization needs to review a SkLC release, a bundled skill, or a deployment.
+
+**Already knows:** Their organization's review criteria and evidence requirements. Has no assumed knowledge of SkLC's product layout, assessment terminology, or CI workflows.
+
+**Likely encounter:** Starts from a release or a proposed deployment during an adoption or security review.
+
+**Needs explained:** Which component and revision the evidence covers, what the scanner and adjudication reviewed, how CI checks that the evidence matches the skill, where a **Safe to use** recommendation is required, and how to report a vulnerability.
+
+**Questions:** Where can I find the reports for this version? What did the assessment cover and what gaps remain? Which checks ran, and what did human reviewers consider? How do I report a concern privately?
+
+**Success:** Identifies the component and revision under review, locates the relevant policy and evidence, and records any gaps or follow-up questions for their organization's review.
+
+**Reading path:** [SkLC security](../SECURITY.md) → [skill governance](../GOVERNANCE.md#to-add-or-update-skills) → [bundled assessment results](../products/skill-bundle-assessments/README.md#read-the-included-summary) and [CI evidence checks](../CI.md#what-runs-in-ci). For a release decision, see the [release gate](releasing.md#prepare-a-draft).

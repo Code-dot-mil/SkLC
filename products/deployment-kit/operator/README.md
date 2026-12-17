@@ -10,7 +10,7 @@ By default, the command uses LLM-assisted assessment and reuses successful repor
 
 ## Generate the catalog
 
-`python -m skill_exchange.cli generate` reads the skill packages and their two JSON reports. It stops if any skill lacks a successful LLM-assisted assessment for its current contents. After editing a skill, run `assess-catalog` again before generating the catalog. The site displays the recommendation from adjudication, including an unfavorable recommendation. Upstream release requirements are documented in the [catalog safety gate](../../../CI.md#catalog-safety-gate).
+`python -m skill_exchange.cli generate` reads the skill packages and their two JSON reports. It stops if any skill lacks a successful LLM-assisted assessment for its current contents. After editing a skill, run `assess-catalog` again before generating the catalog. The site displays the recommendation from adjudication, including an unfavorable recommendation. See [Releasing SkLC](../../../docs/releasing.md#prepare-a-draft) for the upstream release gate.
 
 For generation, `--skills` and `--evidence` select the input directories. `--generated` sets the output directory. The site expects `.exchange/generated/` beside `site/`, with the catalog in `index.json`, skill ZIPs in `zips/`, and copies of both reports in `assessments/<skill>/`.
 

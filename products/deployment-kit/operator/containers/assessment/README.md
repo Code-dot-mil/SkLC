@@ -1,6 +1,10 @@
 # Assessment image
 
-This optional image supplies Python 3.12, pip, Git, CA certificates, and SkillSpector 2.11.2 for `ci/assessment.yml`. It installs the [official NVIDIA source](https://github.com/NVIDIA/SkillSpector/tree/69dcdfb74487d361ba4c811d088cfdea2ff3a9dc) at the commit referenced by `v2.11.2`, following its public pip installation path. The Docker Official Python base is pinned by multi-platform index digest. pip is pinned to 26.2.1; review its security updates when refreshing the image. Dependency versions and Debian package updates resolve when building; retain the built image digest for repeatable deployments.
+The Operator pipeline runs its `assess` and `generate` jobs in the image named by `ASSESSMENT_IMAGE`. Use an existing image if it matches your GitLab runner's architecture and provides Python 3.12 or later, pip, Git, and SkillSpector `>=2.11.2,<3` on `PATH`. With a compatible image already in your registry, go directly to [Configure the GitLab runner](#configure-the-gitlab-runner). Otherwise, build and test the supplied image.
+
+## Build and test the image
+
+The Dockerfile packages Python 3.12, pip, Git, CA certificates, and SkillSpector 2.11.2 for `ci/assessment.yml`. It installs the [official NVIDIA source](https://github.com/NVIDIA/SkillSpector/tree/69dcdfb74487d361ba4c811d088cfdea2ff3a9dc) at the commit referenced by `v2.11.2`, following its public pip installation path. The Docker Official Python base is pinned by multi-platform index digest. pip is pinned to 26.2.1; review its security updates when refreshing the image. Dependency versions and Debian package updates resolve when building; retain the built image digest for repeatable deployments.
 
 Run these commands from the operator kit root. Select the Linux architecture of your GitLab runner; `linux/amd64` below is an example. Use `linux/arm64` for an ARM runner. The build context allows only the Dockerfile and its ignore file.
 
@@ -23,22 +27,23 @@ docker build --platform linux/amd64 \
 
 The bundle overrides Git and pip trust only during that build step. An invalid bundle fails the build; certificate verification remains enabled. The secret is not copied into the image and does not configure runtime trust or trust for base-image pulls and Debian package installation. Without this secret, Git and pip use their default trust configuration.
 
-After validating the image for your runner, publish it to that registry:
+## Publish the image
 
-```sh
-docker login registry.example.com
-docker tag assessment-runtime:skillspector-2.11.2 \
-  registry.example.com/team/assessment-runtime:skillspector-2.11.2
-docker push registry.example.com/team/assessment-runtime:skillspector-2.11.2
-docker image inspect --format '{{index .RepoDigests 0}}' \
-  registry.example.com/team/assessment-runtime:skillspector-2.11.2
-```
+Push the tested image to a registry your GitLab runner can access. For GitLab's registry, follow its [authentication guide](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/) and [instructions for pushing an image](https://docs.gitlab.com/user/packages/container_registry/build_and_push_images/#use-docker-commands).
 
-Use your registry's supported credentials at the login prompt. For GitLab's registry, follow its [authentication guide](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/). Set the GitLab CI/CD variable `ASSESSMENT_IMAGE` to the published reference, preferably `registry.example.com/team/assessment-runtime@sha256:<published-digest>`. Set `ASSESSMENT_RUNNER_TAG` to a trusted container runner matching the image's architecture. Ensure that runner makes its checked-out project writable to UID 10001 and provides registry authentication when required. The image has no entrypoint, so GitLab can run its usual shell scripts.
+## Configure the GitLab runner
 
-The default user is UID/GID 10001, with a writable home and `/workspace`. `PIP_USER=1` and the user executable directory on `PATH` let the existing `python -m pip install --upgrade --force-reinstall . -r assessment/requirements.txt` job command install the supplied components without root. SkillSpector is installed globally in files owned by root. The runner must preserve a writable home and Python's user site configuration. Normal operation requires no privileged container or Docker socket.
+Look up the digest of the published image in your registry. In GitLab, open **Settings > CI/CD > Variables** and set `ASSESSMENT_IMAGE` to the full image reference, such as `registry.example.com/team/assessment-runtime@sha256:<published-digest>`. Set `ASSESSMENT_RUNNER_TAG` to a tag on a trusted runner that matches the image's architecture. For a private registry, configure the runner to authenticate before it pulls the job image. [Find the published image digest](https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/)
+
+The supplied image runs as UID/GID 10001, with a writable home and `/workspace`. Give that user write access to the runner checkout. The image has no entrypoint, so GitLab can run its usual shell scripts. `PIP_USER=1` and the user executable directory on `PATH` let the existing `python -m pip install --upgrade --force-reinstall . -r assessment/requirements.txt` job command install the supplied components without root. SkillSpector is installed globally in files owned by root. The runner must preserve a writable home and Python's user site configuration. Normal operation requires no privileged container or Docker socket.
 
 Configure provider settings and masked credentials only as runtime GitLab variables, following [assessment-kit setup](../../../../assessment-kit/README.md). Do not supply credentials as build arguments or copy them into the image. Runtime access is needed for wheel dependencies, the selected provider, and SkillSpector's OSV dependency lookups; static-only scanning still makes OSV requests when available.
+
+## Verify the image used by the assess job
+
+1. Open **Build > Pipelines** in GitLab and select a pipeline created after you set `ASSESSMENT_IMAGE`. For a same-project merge request, review the changes and start the manual **assess** job.
+2. Open the **assess** job log. In the runner startup output, find the line beginning with `Using Docker executor with image` or `Using Kubernetes executor with image`.
+3. Confirm that the registry path and digest on that line match `ASSESSMENT_IMAGE` and that the job starts running its script. [View GitLab job logs](https://docs.gitlab.com/ci/jobs/job_logs/#view-job-logs)
 
 ## Runtime certificate trust
 

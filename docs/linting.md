@@ -1,20 +1,8 @@
 # Local lint checks
 
-Install Python and Node development dependencies from the repository root:
+Install the tools and project dependencies listed in [First-Time Setup](../CONTRIBUTING.md#first-time-setup).
 
-```sh
-uv sync --extra test --group lint
-npm ci
-npm ci --prefix products/deployment-kit/operator/site
-```
-
-Install `actionlint` and `shellcheck` with your system package manager. On macOS:
-
-```sh
-brew install actionlint shellcheck
-```
-
-The npm lockfiles pin ESLint, typescript-eslint, React Hooks and Astro plugins, Astro checking, markdownlint-cli2, and Prettier. The Python lockfile pins gitlab-ci-verify-bin, which bundles its own ShellCheck.
+The npm lockfiles pin ESLint, typescript-eslint, React Hooks and Astro plugins, Astro checking, markdownlint-cli2, and Prettier. The uv `lint` group uses the Python lockfile to install Actionlint and ShellCheck for GitHub Actions, plus the GitLab verifier with its bundled ShellCheck.
 
 | Command | Scope |
 | --- | --- |
@@ -29,7 +17,7 @@ The npm lockfiles pin ESLint, typescript-eslint, React Hooks and Astro plugins, 
 
 `just lint` runs these checks and stops on failure. Run individual commands to collect the full baseline when multiple checks fail. GitHub CI runs each check on pull requests and pushes to `main`, with independent results for Python, GitLab scripts, TypeScript, ESLint, Astro, Markdown structure, Markdown formatting, and workflow lint. The final site artifact requires all check jobs to succeed.
 
-CI installs the locked npm dependencies and GitLab verifier, and downloads actionlint 1.7.12 with SHA-256 verification. The workflow job checks that the Ubuntu runner's ShellCheck is available before invoking actionlint, so shell analysis cannot be silently omitted. These checks run on GitHub-hosted runners and require no provider credentials.
+CI installs the workflow lint tools from the same uv lockfile as the local checks. The Actionlint package verifies the SHA-256 checksum of the upstream binary archive it downloads at install time. Both the local and CI GitHub workflow checks verify that ShellCheck is available before running Actionlint.
 
 Prettier uses one source line per prose paragraph (`proseWrap: "never"`), relying on editor soft wrapping. Markdownlint's line-length rule is disabled to match. Code examples are not reformatted. To apply Markdown formatting deliberately, run `npm run markdown:format`; formatting catalog skill content changes assessment hashes and requires refreshed assessments.
 

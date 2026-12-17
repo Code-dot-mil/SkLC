@@ -141,23 +141,16 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Install actionlint and verify ShellCheck
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ACTIONLINT_VERSION: "1.7.12"
-        run: |
-          shellcheck --version
-          mkdir -p "$RUNNER_TEMP/actionlint"
-          gh release download "v$ACTIONLINT_VERSION" --repo rhysd/actionlint \
-            --pattern "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
-            --pattern "actionlint_${ACTIONLINT_VERSION}_checksums.txt" \
-            --dir "$RUNNER_TEMP/actionlint"
-          cd "$RUNNER_TEMP/actionlint"
-          sha256sum --check --ignore-missing "actionlint_${ACTIONLINT_VERSION}_checksums.txt"
-          tar -xzf "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
-          printf '%s\n' "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: python -m pip install --no-cache-dir uv
       - name: Check workflows and embedded shell
-        run: actionlint
+        run: |
+          uv run --frozen --group lint shellcheck --version
+          uv run --frozen --group lint actionlint
 
   exchange-data:
     name: Static site exchange data

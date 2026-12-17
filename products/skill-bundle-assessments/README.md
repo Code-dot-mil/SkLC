@@ -2,9 +2,39 @@
 
 This download contains assessment reports and ready-to-read summaries for the supplied skills. Use it to understand confirmed problems, findings that still need investigation, false positives, and review limitations before deciding how to use a skill.
 
-It contains evidence, not the skill packages themselves. Obtain the matching `skill-bundle-<version>.zip` if you also want to install the skills. Choose both downloads from the same [SkLC release](https://github.com/Code-dot-mil/SkLC/releases) and compare their SHA-256 checksums with the release-page values before unpacking.
+It contains evidence, not the skill packages themselves. Obtain the matching `skill-bundle-<version>.zip` if you also want to install the skills. Choose both downloads from the same release.
 
-On Linux, use `sha256sum 'skill-bundle-assessments-<version>.zip'`; on macOS, use `shasum -a 256` with that filename. PowerShell provides `Get-FileHash -Algorithm SHA256`. Replace `<version>` with the downloaded version and compare the hexadecimal result with GitHub's value, ignoring the `sha256:` prefix.
+## Download the assessment results
+
+Download `skill-bundle-assessments-<version>.zip` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases). If you also downloaded the skill bundle, verify each ZIP against its own digest.
+
+### Verify the download
+
+Before opening or installing the file, compare its SHA-256 checksum with the digest GitHub shows next to that exact filename under **Assets** on the release page.
+
+Open a terminal in the folder containing the download. Replace `<filename>` with the full name of the downloaded file, including its extension, and run the command for your system.
+
+On Linux, run this command.
+
+```sh
+sha256sum -- "<filename>"
+```
+
+On macOS, run this command.
+
+```sh
+shasum -a 256 -- "<filename>"
+```
+
+In Windows PowerShell, run this command.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "<filename>"
+```
+
+Compare the 64 hexadecimal characters in the output (the **Hash** column in PowerShell) with GitHub's digest. Ignore letter case and the `sha256:` prefix on GitHub. If the values match, continue. If they differ, download the same asset again and repeat the check. If they still differ, stop and report the mismatch to the project maintainers.
+
+### Extract the assessment results
 
 After the checksum comparison succeeds, extract the archive, replacing `<version>`:
 
@@ -52,7 +82,9 @@ Open `assessment.md`. The command reads the reports without changing them. See [
 | False positive | Read the contextual reason why this finding requires no remediation. |
 | Coverage limitation | Check what was missed and whether it affects your intended use. |
 
-Read the scope and coverage even when the confirmed-finding count is zero. Adjudication examines `SKILL.md` and scanner evidence; it does not independently review supporting files. A successful scan or `safe_to_use: true` is not certification of the whole package.
+Read the summary's **Scope** and coverage rationale even when the confirmed-finding count is zero. Current adjudication starts with `SKILL.md`, scanner evidence, and a list of the skill's files. It can also review supporting files the model requests and the kit can supply as UTF-8 text. Files the model leaves unrequested fall outside independent adjudication review. A requested file the kit cannot supply results in insufficient adjudication coverage.
+
+Older reports may cover only `SKILL.md` and scanner evidence. Use the scope recorded in each report to interpret it. When present, `metadata.supplied_files` in `adjudication.json` lists the files sent to the adjudicator, and `metadata.skipped_files` lists requested files the kit could not supply. Treat `safe_to_use: true` as a judgment about the evidence reviewed.
 
 Summarizing checks that findings and determinations agree, but does not compare the reports with your local skill files. If you modify a skill, assess that version again using the [assessment guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/assessment-kit/README.md#assess).
 

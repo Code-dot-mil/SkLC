@@ -1,11 +1,32 @@
 # Deployment site
 
-This Operator Astro site serves skill instructions, adjudication, and original scanner evidence. Its catalog supports text search across names, descriptions, and tags, category filtering, and sorting. Safety labels come only from completed adjudication.
+Build and preview the Skill Exchange website from your Operator catalog.
 
-Run commands from this site directory after installing dependencies with `npm ci`. Generate data into `../.exchange/generated/` before running `npm run build` or `npm run dev`. The site always reads this location relative to its Astro root. Generation is a separate Operator CLI step; the Node build consumes its output. Run `npm run lint`, `npm run lint:code`, `npm run typecheck:astro`, and `npm test` to validate site changes. From the upstream checkout root, `just site-lint` runs all three static checks.
+## Preview the site locally
 
-`npm run build` copies generated downloads through its `prebuild` hook. Before starting `npm run dev` on a fresh checkout, run `npm run prebuild` after generating data into that standard location. Repeat that copy step when regenerated skill ZIPs or assessment downloads change; the development server does not copy them automatically.
+Generate the catalog data and downloads before starting the preview. The site reads them from `../.exchange/generated/`, relative to the site directory.
 
-The generated `index.json` supplies each skill's adjudication summary, status, coverage judgment, dispositions, and scope, alongside skill content and catalog metadata. Native run/finding/artifact rows preserve the original scanner display; paired false positives are annotated by ordered index and rule identity. `assessment_downloads.skillspector` and `assessment_downloads.adjudication` supply the two original report downloads. JSON reports live under `assessments/<skill>/` and skill archives under `zips/`; the site copies these to relative public download paths for root or nested hosting.
+- **SkLC repository checkout.** Complete the [contributor setup](../../../../CONTRIBUTING.md#first-time-setup), then run `just generate` from the repository root.
+- **Extracted Operator kit.** From the kit root, create `skills/` and `evidence/`, [choose the skills to serve](../docs/README.md#2-choose-the-skills-to-serve), and follow the [local setup](../docs/README.md#run-locally) through `python -m skill_exchange.cli generate`.
 
-Consumers who customize this directory own the entire site component, including its future updates.
+Change to `products/deployment-kit/operator/site/` in the checkout or `site/` in the extracted kit. Install the dependencies, copy the generated downloads into the site, and start the preview.
+
+```sh
+npm ci
+npm run prebuild
+npm run dev
+```
+
+Open the local URL printed in the terminal. Select a skill and confirm you can download its ZIP and both assessment reports. Run `npm run prebuild` again after regenerating the downloads. For a production build, run `npm run build` from the site directory. It runs `prebuild` automatically.
+
+## Validate site changes
+
+From the site directory, run `npm run lint` for TypeScript checks and `npm run typecheck:astro` for Astro checks.
+
+**Repository checkout only.** Run `npm run lint:code` and `npm test` from the site directory. These commands use the checkout’s ESLint configuration and site tests. From the repository root, `just site-lint` runs all three static checks.
+
+## Generated site data
+
+In `../.exchange/generated/`, the catalog is in `index.json`, skill ZIPs are in `zips/`, and assessment reports are in `assessments/<skill>/`. The prebuild step copies the ZIPs and reports into the site's `public/downloads/` directory.
+
+When you customize `site/`, your team maintains the site component and decides which upstream updates to apply.

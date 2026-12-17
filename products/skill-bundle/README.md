@@ -1,56 +1,58 @@
 # Skill Bundle
 
-This download contains these complete skill folders and their supporting files:
+This download contains four complete skill folders.
 
 - `python-secure-code-review`: secure Python code review.
 - `unit-test-generation`: unit test generation.
 - `inline-documentation`: inline documentation.
 - `code-change-description`: commit messages and pull request descriptions.
 
-New to skills? Read [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md) before following the installation steps below. These steps require an agent that supports workspace skills in `.agents/skills/` and familiarity with running commands; a technical colleague can help with setup.
+New to skills? Read [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md) and [What is an AI Agent](https://code.mil/AI4SDLC/plays/ai-autonomy_continuum_play/#22-what-is-an-ai-agent) before following the installation steps below.
 
 ## Released product
 
-Download `skill-bundle-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). Expand that asset's details to see its `sha256:` digest. Replace `<version>` below with the downloaded version and calculate its SHA-256:
+Download `skill-bundle-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases).
+
+### Verify the download
+
+Before opening or installing the file, compare its SHA-256 checksum with the digest GitHub shows next to that exact filename under **Assets** on the release page.
+
+Open a terminal in the folder containing the download. Replace `<filename>` with the full name of the downloaded file, including its extension, and run the command for your system.
+
+On Linux, run this command.
 
 ```sh
-sha256sum skill-bundle-<version>.zip
+sha256sum -- "<filename>"
 ```
 
-On macOS, use `shasum -a 256` in place of `sha256sum`. Compare the 64-character result with GitHub's digest for that asset, ignoring the `sha256:` prefix. If they differ, stop and download it again. Once they match, unzip once into a new folder:
+On macOS, run this command.
 
 ```sh
-unzip skill-bundle-<version>.zip -d skill-bundle
+shasum -a 256 -- "<filename>"
 ```
 
-Copy the complete skill folders from `skill-bundle/skills/` into your workspace's `.agents/skills/`. Keep supporting files with each skill, and compare any existing same-named folders before replacing them. Start a fresh agent session in that workspace and confirm the skills appear in its available-skills list.
+In Windows PowerShell, run this command.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "<filename>"
+```
+
+Compare the 64 hexadecimal characters in the output (the **Hash** column in PowerShell) with GitHub's digest. Ignore letter case and the `sha256:` prefix on GitHub. If the values match, continue. If they differ, download the same asset again and repeat the check. If they still differ, stop and report the mismatch to the project maintainers.
+
+### Install the skills
+
+Use an agent application that supports skills. Check its installation instructions for the workspace skill directory. For example, an application that discovers workspace skills in `.agents/skills/` expects that directory at the root of your workspace.
+
+After verifying the download, extract it into a new folder. Run the following command from the download directory and replace `<version>` with the version in the ZIP filename.
+
+```sh
+unzip "skill-bundle-<version>.zip" -d skill-bundle
+```
+
+Copy each skill folder you want from `skill-bundle/skills/` into your application's workspace skill directory. Keep `SKILL.md` and all supporting files together. For example, an application that uses `.agents/skills/` should find the code change description instructions at `.agents/skills/code-change-description/SKILL.md`. Compare any existing folder with the same name before replacing it.
+
+Start a new agent session in the workspace and confirm the copied skills appear in the application's available-skills list.
 
 ### Read each skill's assessment
 
-You can read the supplied assessment summaries without installing the assessment kit:
-
-1. Open the version you downloaded on the [SkLC Releases page](https://github.com/Code-dot-mil/SkLC/releases).
-2. Under that release's **Assets**, download `skill-bundle-assessments-<version>.zip`. Choose the same version as your skill bundle.
-3. Compare its SHA-256 with GitHub's digest, as described above, then extract it:
-
-   ```sh
-   unzip skill-bundle-assessments-<version>.zip -d bundle-assessments
-   ```
-
-4. Open `summary.md` inside the directory named for the skill. For example, the Python review summary is `bundle-assessments/python-secure-code-review/summary.md`. Each of the other three skills has the same layout.
-
-Each summary explains confirmed findings, unresolved questions, false positives, and review limitations. Its directory also contains the original `skillspector.json` and `adjudication.json` report pair. The accompanying README explains how to interpret them. Read the scope and limitations before deciding whether a skill fits your use.
-
-Assessment is optional for installing these skills. Evidence describes the exact assessed contents; edits require a new assessment.
-
-## CI artifact
-
-For testing a development build, find the selected run's downloads using the [CI preview guide](https://github.com/Code-dot-mil/SkLC/blob/main/CI.md#preview-downloads). The CI `skill-bundle.zip` download is also a single ZIP with `skills/` and `README.md` at its root. Extract it into a new folder:
-
-```sh
-unzip skill-bundle.zip -d skill-bundle
-```
-
-Copy the complete folders from `skill-bundle/skills/` into `.agents/skills/` and verify discovery as described under [Released product](#released-product). This artifact is a development preview associated with its CI run and commit; use a published release when you want a released version.
-
-The matching CI download is `skill-bundle-assessments.zip`. Extract it into `bundle-assessments/` and open each skill's `summary.md` as described above. Choose both previews from the same CI run.
+Download `skill-bundle-assessments-<version>.zip` from the same SkLC release as your skill bundle. [Verify the assessments ZIP](#verify-the-download) against its own release digest, then extract it into a separate folder. Open `<skill-name>/summary.md` in the extracted folder to read the findings and review limitations for that skill. The assessments archive's `README.md` explains how to interpret the summary and its accompanying reports. You can read them without installing the assessment kit.

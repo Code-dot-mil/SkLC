@@ -1,18 +1,17 @@
 # Operator build runtime
 
-The Python runtime builds catalog data from skill packages and their existing assessment pairs. It runs no scanner or provider during generation and writes no assessment evidence. The Operator site serves catalog filters, tags, sorting, full instructions, adjudication guidance, original scanner findings, and JSON downloads.
+The Operator runtime assesses skill packages and builds the catalog for the Skill Exchange site. Run the commands below from the root of an installed Operator kit. [Local setup](docs/README.md#run-locally)
 
-Install this product alongside a released assessment-kit wheel. Its package metadata declares `skill-assessment` and PyYAML; it does not resolve sibling source directories or maintainer tooling. Product tests include their own fixtures.
+## Assess the skills
 
-The assessment kit owns package hashing (`skill_digest`), current-pair eligibility (`is_current_assessment`), and CLI action summaries (`summarize`). Generation uses the public hash and eligibility interfaces, then projects only fields consumed by the existing native scanner display. Safety labels come from completed adjudication, independently of scanner risk. The site summary contains adjudication only; the assessment CLI retains its action summary. Generation requires a successful current LLM-assisted pair for each selected skill; negative judgments and advisory partial coverage remain publishable.
+`python -m skill_exchange.cli assess-catalog` reads each `skills/<skill>/SKILL.md` and runs the assessment kit on that skill’s folder. It writes the scanner report (`skillspector.json`), the adjudication report (`adjudication.json`), and a readable summary (`assessment.md`) to `evidence/<skill>/`.
 
-In an Operator instance, `python -m skill_exchange.cli assess-catalog` assesses `skills/<skill>/` into `evidence/<skill>/`, reusing current reports by default. Add `--force` to reassess every skill. `generate` reads those pairs to build `.exchange/generated/`. Both commands accept `--skills`, `--evidence`, and `--generated`. Skill basenames must be globally unique because evidence is stored by basename. Source content and matching evidence stay together.
+By default, the command uses LLM-assisted assessment and reuses successful reports that match the skill’s current contents and scan mode. Use `--force` to reassess every skill. Use `--skills` to select a different skills directory and `--evidence` to set the report destination.
 
-Upstream Prebuilt generation uses the same CLI with explicit inputs:
+## Generate the catalog
 
-```sh
-python -m skill_exchange.cli generate --skills products/skill-bundle \
-  --evidence products/skill-bundle-assessments --generated products/deployment-kit/operator/.exchange/generated
-```
+`python -m skill_exchange.cli generate` reads the skill packages and their two JSON reports. It stops if any skill lacks a successful LLM-assisted assessment for its current contents. After editing a skill, run `assess-catalog` again before generating the catalog. The site displays the recommendation from adjudication, including an unfavorable recommendation. See [Releasing SkLC](../../../docs/releasing.md#prepare-a-draft) for the upstream release gate.
 
-Node always consumes `.exchange/generated/` beside the `site/` directory, resolved from the site's Astro root. The index supplies identity, description, instructions, package download paths, adjudication, disposition counts, native display rows, and `assessment_downloads` for the two JSON reports. Scope and limitations follow the adjudication summary. Generation copies reports under `assessments/<skill>/` and creates individual skill archives under `zips/`.
+For generation, `--skills` and `--evidence` select the input directories. `--generated` sets the output directory. The site expects `.exchange/generated/` beside `site/`, with the catalog in `index.json`, skill ZIPs in `zips/`, and copies of both reports in `assessments/<skill>/`.
+
+From the SkLC repository root, run `just generate` to build the catalog from the bundled skills and assessments. To preview the result, follow the [Operator site guide](site/README.md#preview-the-site-locally).

@@ -36,7 +36,9 @@ select = ["E", "F", "I", "UP", "B"]
 
 [dependency-groups]
 lint = [
+    "actionlint-py>=1.7.12.25",
     "gitlab-ci-verify-bin>=3.0.0",
+    "shellcheck-py>=0.11.0.1",
 ]
 release = [
     "pygit2>=1.21.0",

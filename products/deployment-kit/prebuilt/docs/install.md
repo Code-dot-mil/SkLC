@@ -1,34 +1,14 @@
 # Install the prebuilt deployment kit
 
-Download `deployment-kit-prebuilt-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). You need unzip support and a SHA-256 utility.
+Download `deployment-kit-prebuilt-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). Before extracting it, follow [Verify the download](../README.md#verify-the-download) in the kit's root README. If you're reading this guide in the source repository, see the [Prebuilt README on GitHub](https://github.com/Code-dot-mil/SkLC/blob/main/products/deployment-kit/prebuilt/docs/README.md#verify-the-download).
 
-## Check the download and unzip
+## Extract the verified ZIP
 
-Expand the asset details on the GitHub Release page to see its `sha256:` digest. Calculate the downloaded ZIP's SHA-256 with one of these commands, replacing `<version>` with the version in its filename:
-
-On Linux, use:
+After the checksum matches, extract the ZIP into a new directory. If you use `unzip`, run the following commands from the download directory and replace `<version>` with the version in the ZIP filename.
 
 ```sh
-sha256sum "deployment-kit-prebuilt-<version>.zip"
-```
-
-On macOS, use:
-
-```sh
-shasum -a 256 deployment-kit-prebuilt-<version>.zip
-```
-
-On Windows (PowerShell), use:
-
-```powershell
-Get-FileHash -Algorithm SHA256 "deployment-kit-prebuilt-<version>.zip"
-```
-
-Compare the 64-character result with the digest GitHub displays for that same asset, ignoring letter case and the `sha256:` prefix. If they differ, stop and download it again. Once they match, unzip it into a new folder:
-
-```sh
-unzip deployment-kit-prebuilt-<version>.zip -d deployment-kit-prebuilt-<version>
-cd deployment-kit-prebuilt-<version>
+unzip "deployment-kit-prebuilt-<version>.zip" -d "deployment-kit-prebuilt-<version>"
+cd "deployment-kit-prebuilt-<version>"
 ```
 
 The ZIP contains `public/`, `docs/`, `README.md`, and `.gitlab-ci.yml` directly. ZIPs under `public/downloads/` are individual skill downloads served by the site.

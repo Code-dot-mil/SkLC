@@ -57,7 +57,7 @@ Generation verifies that each assessment matches its skill and leaves evidence u
 
 ## Maintainer delivery and customer operation
 
-Maintainers develop the products together in this GitHub repository. Upstream CI validates them and builds preview downloads; the release workflow assembles the consumer downloads under one release version. `maintainer/` owns this assembly. Product source and release contents differ because a kit includes the components needed for its consumer workflow. See [CI](../CI.md) for artifact contents, workflow behavior, and the release process.
+Maintainers develop the products together in this GitHub repository. Upstream CI validates them and builds preview downloads; the release workflow assembles the consumer downloads under one release version. `maintainer/` owns this assembly. Product source and release contents differ because a kit includes the components needed for its consumer workflow. See [CI](../CI.md) for validation and preview artifacts and [Releasing SkLC](releasing.md) for release assets and publication.
 
 Customers take those downloads into their own environment. A Prebuilt customer deploys the finished website. An Operator customer owns the live catalog and evidence, then runs the included assessment, generation, build, and deployment flow. Customer GitLab CI operates on that installed kit independently of upstream GitHub workflows. Visitors reach the resulting static site in either case.
 

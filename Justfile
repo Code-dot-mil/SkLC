@@ -35,7 +35,8 @@ markdown-check:
     npm run markdown:check
 
 github-lint:
-    actionlint
+    uv run --group lint shellcheck --version
+    uv run --group lint actionlint
 
 # Local script checks only; GitLab API validation needs a consuming project.
 gitlab-lint:

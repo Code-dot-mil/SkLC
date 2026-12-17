@@ -6,25 +6,31 @@ A skill is a directory containing `SKILL.md` and any supporting files. You can a
 
 The kit runs the external SkillSpector scanner and asks a configured model to review its findings in context. That second review is called **adjudication**. Together, the scanner report (`skillspector.json`) and contextual review (`adjudication.json`) form a **report pair** for the assessed skill contents. Keep these two files together; the `summarize` command reads the pair and produces a Markdown explanation of what needs action.
 
-If you want to understand or try a skill before setting up assessment tools, start with [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md). The commands below are for readers comfortable installing Python tools and running commands, or a colleague helping with that setup.
+If you want to understand or try a skill before setting up assessment tools, start with [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md). The commands below are for readers comfortable installing Python tools and running commands.
 
-Choose your path:
+Choose a starting point.
 
 - **Assess your own skill:** read the scope below, install the kit, configure the scanner and provider, then [run an assessment](#assess).
 - **Read existing reports:** [install the kit](#installation), then [summarize the pair](#summarize). You need no scanner or provider configuration for this path.
 - **Check package structure or identify its contents:** use [Validate](#validate) or [Hash](#hash), without a scanner or provider.
 
+For command options and exit codes, see the [CLI reference](#options-and-failure-reference). To call the kit from Python, see the [Python API](#python-api). To build the wheel or run tests from a repository checkout, see [Development](#development).
+
 ## Review scope
 
-Adjudication starts with `SKILL.md`, scanner evidence, and a listing of skill files. Findings are reviewed in batches of at most 20. For each batch the model can request additional UTF-8 files from that listing once, then must return its final review of that batch. Supplied files are retained as context for later batches. Unrequested supporting files are not independently reviewed. Even `safe_to_use: true` applies only to that scope and does not certify the package. A command can finish successfully while reporting confirmed problems, unresolved findings, or incomplete coverage.
+Before running the default assessment, review the skill for material you cannot share with your configured model provider. SkillSpector can send skill content to its provider during scanning. The kit reads every package file as bytes to compute the package hash before scanning. A file read error at that stage stops the assessment before scanning begins.
 
-Default assessment sends skill contents to the configured model provider for scanning, followed by a separate adjudication request containing the full `SKILL.md`, scanner evidence, and file listing. The kit must read every package file as bytes to hash it before scanning. A filesystem read error stops the assessment before a new report can be created. If a requested supporting file can be hashed but cannot be decoded as UTF-8 text, the follow-up names the skipped file and supplies the readable files. The review continues with insufficient coverage and cannot approve the skill. The kit does not execute the skill, follow its links, redact secrets, split the instructions into chunks, or truncate them. Review what you will send before assessing. Input that exceeds the gateway's context limit fails adjudication.
+Adjudication starts with `SKILL.md`, scanner evidence, and a list of files in the skill. For each batch of up to 20 findings, the model can make one request for supporting files from that list. The kit sends the requested files it can read as UTF-8 text and keeps them available for later batches. Unrequested supporting files receive no independent adjudication review. If a requested file cannot be supplied as UTF-8 text, the kit names it in the follow-up, records insufficient coverage, and prevents a safe verdict.
+
+The kit does not execute the skill, follow its links, redact secrets, or truncate the instructions to fit. A request that exceeds the gateway's context limit fails adjudication. A successful command can still report confirmed problems, unresolved findings, or incomplete coverage. Treat `safe_to_use: true` as a judgment about the evidence reviewed.
 
 ## Prerequisites
 
+This assessment kit requires access to an approved large language model. Before continuing, make sure you have the API key for your model.
+
 Install [Python 3.12 or later](https://www.python.org/downloads/) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which the commands below use to manage the environment.
 
-For a new assessment, also install [SkillSpector](https://github.com/NVIDIA/SkillSpector#installation) separately. The wheel does not install it. The compatibility target is `>=2.11.2,<3` through its public CLI and JSON format; 2.11.2 provides the configurable workflow deadline required by the kit.
+[SkillSpector](https://github.com/NVIDIA/SkillSpector#installation) should be installed separately. The wheel does not install it. The compatibility target is `>=2.11.2,<3` through its public CLI and JSON format; 2.11.2 provides the configurable workflow deadline required by the kit.
 
 The scanner must be available as `skillspector` on `PATH` in the shell that runs assessment:
 
@@ -38,13 +44,35 @@ Default scanning uses a model. Configure SkillSpector's [provider environment](h
 
 ## Installation
 
-Download `skill_assessment-<version>-py3-none-any.whl` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases). Calculate its SHA-256 and compare it with the digest shown for that asset before installing. For example, on Linux:
+Download `skill_assessment-<version>-py3-none-any.whl` from [SkLC releases](https://github.com/Code-dot-mil/SkLC/releases).
+
+### Verify the download
+
+Before opening or installing the file, compare its SHA-256 checksum with the digest GitHub shows next to that exact filename under **Assets** on the release page.
+
+Open a terminal in the folder containing the download. Replace `<filename>` with the full name of the downloaded file, including its extension, and run the command for your system.
+
+On Linux, run this command.
 
 ```sh
-sha256sum 'skill_assessment-<version>-py3-none-any.whl'
+sha256sum -- "<filename>"
 ```
 
-On macOS, use `shasum -a 256` instead; in PowerShell, use `Get-FileHash -Algorithm SHA256`. Compare the hexadecimal result with the release asset's digest, ignoring its `sha256:` prefix. The wheel version corresponds to the release version under Python packaging normalization.
+On macOS, run this command.
+
+```sh
+shasum -a 256 -- "<filename>"
+```
+
+In Windows PowerShell, run this command.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath "<filename>"
+```
+
+Compare the 64 hexadecimal characters in the output (the **Hash** column in PowerShell) with GitHub's digest. Ignore letter case and the `sha256:` prefix on GitHub. If the values match, continue. If they differ, download the same asset again and repeat the check. If they still differ, stop and report the mismatch to the project maintainers.
+
+### Install the wheel
 
 Put the downloaded wheel in a separate working directory. From that directory, replace `<version>` with its filename's version, including Python's normalized prerelease spelling where applicable, and run:
 
@@ -75,7 +103,7 @@ Fix validation errors before assessing. A successful assessment writes three fil
 | `adjudication.json` | Contextual review of each finding, safety and coverage judgments, scope, and review status. |
 | `scanner.log` | Diagnostics for troubleshooting the scanner. |
 
-Keep the two JSON reports together. The log is diagnostic output; it is excluded from assessment-evidence downloads and should not be committed with the report pair. Open `assessment.md` to decide what to address next.
+Keep the two JSON reports together. The log is diagnostic output.
 
 The default `--timeout 600` allows ten minutes for the scanner and for each adjudication request. The scanner's internal workflow deadline defaults to 90% of this timeout (540 seconds). An explicit `SKILLSPECTOR_MAX_WORKFLOW_SECONDS` is preserved; keep it below the process timeout.
 
@@ -133,7 +161,9 @@ Successful runs replace the three output files and keep no history. Copy earlier
 
 ### Scan mode and timeouts
 
-`--scan-mode llm-assisted` is the default. `--scan-mode static-only` runs the scanner without model analysis or adjudication; findings remain unresolved and the adjudication report has `status: not_performed` with unknown safety and coverage judgments. Static-only results are useful for diagnostics but do not qualify for exchange-site generation. A failed LLM-assisted run never switches modes automatically.
+`--scan-mode llm-assisted` is the default. `--scan-mode static-only` runs the scanner without model analysis or adjudication; findings remain unresolved and the adjudication report has `status: not_performed` with unknown safety and coverage judgments.
+
+Static-only results are useful for diagnostics when running the assessment kit independent of a full operator SkLC installation.
 
 Set `--timeout SECONDS` to change the ten-minute limit for each scanner or adjudication request. The scanner workflow deadline remains shorter unless explicitly overridden.
 
@@ -208,7 +238,7 @@ The OpenAI base URL defaults to its API. An OpenAI-compatible base URL includes 
 
 Gateways must use HTTPS and accept chat completions with JSON-object output and `max_completion_tokens`. Unsupported providers or missing settings produce unavailable adjudication; the kit does not substitute another provider or model.
 
-## Python consumers
+## Python API
 
 Installed consumers can use the same assessment workflow as the CLI:
 

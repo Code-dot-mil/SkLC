@@ -157,7 +157,9 @@ jobs:
           tar -xzf "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" actionlint
           printf '%s\n' "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
       - name: Check workflows and embedded shell
-        run: actionlint
+        run: |
+          actionlint
+          actionlint products/deployment-kit/operator/ci/github/pages.yml
 
   exchange-data:
     name: Static site exchange data

@@ -21,7 +21,7 @@ For the next three substantive contributions, record skills used, the initial ou
 
 - When asked to check release readiness, prepare a release, create a draft, or publish, read `.agents/skills/sklc-release-process/SKILL.md` before starting release checks or a general project review. Follow its stage-specific commands instead of duplicating their checks manually.
 - The release workflow prepares the draft and its assets; publication uses that existing draft. Do not create a competing release from the agent session.
-- Validate release tooling through the release process itself. Do not add automated tests for the release script.
+- Follow the release skill's guidance for automated checks of release decisions and live release validation.
 
 ## Project Shape
 

@@ -12,7 +12,7 @@ dependencies = [
 test = [
   "pytest>=9.2.0",
   "ruff>=0.17.8",
-  "pygit2>=1.21.0",
+  "pygit2>=1.21.1",
   "pygithub>=2.11.0",
 ]
 
@@ -39,6 +39,6 @@ lint = [
     "gitlab-ci-verify-bin>=3.0.1",
 ]
 release = [
-    "pygit2>=1.21.0",
+    "pygit2>=1.21.1",
     "pygithub>=2.11.0",
 ]

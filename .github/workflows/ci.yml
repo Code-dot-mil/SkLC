@@ -188,7 +188,7 @@ jobs:
         run: |
           PYTHONPATH=maintainer/src python -m sklc_maintainer.packaging bundle --output "$RUNNER_TEMP/operator-bundle.zip"
           PYTHONPATH=maintainer/src uv run python -m sklc_maintainer.packaging assessments --output "$RUNNER_TEMP/skill-bundle-assessments.zip"
-          uv build --wheel --python 3.12 products/assessment-kit --out-dir "$RUNNER_TEMP/operator"
+          PYTHONPATH=maintainer/src python -m sklc_maintainer.packaging wheel --output-dir "$RUNNER_TEMP/operator"
           version=$(python -c 'import tomllib; print(tomllib.load(open("products/assessment-kit/pyproject.toml", "rb"))["project"]["version"])')
           uv run python -m sklc_maintainer.packaging operator --version "$version" \
             --bundle "$RUNNER_TEMP/operator-bundle.zip" \

@@ -7,7 +7,7 @@ This download contains four complete skill folders.
 - `inline-documentation`: inline documentation.
 - `code-change-description`: commit messages and pull request descriptions.
 
-New to skills? Read [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md) and [What is an AI Agent](https://code.mil/AI4SDLC/plays/ai-autonomy_continuum_play/#22-what-is-an-ai-agent) before following the installation steps below.
+New to skills? Read [Using a skill](../../docs/using-skills.md) and [What is an AI Agent](https://code.mil/AI4SDLC/plays/ai-autonomy_continuum_play/#22-what-is-an-ai-agent) before following the installation steps below.
 
 ## Released product
 

@@ -6,7 +6,7 @@ A skill is a directory containing `SKILL.md` and any supporting files. You can a
 
 The kit runs the external SkillSpector scanner and asks a configured model to review its findings in context. That second review is called **adjudication**. Together, the scanner report (`skillspector.json`) and contextual review (`adjudication.json`) form a **report pair** for the assessed skill contents. Keep these two files together; the `summarize` command reads the pair and produces a Markdown explanation of what needs action.
 
-If you want to understand or try a skill before setting up assessment tools, start with [Using a skill](https://github.com/Code-dot-mil/SkLC/blob/main/docs/using-skills.md). The commands below are for readers comfortable installing Python tools and running commands.
+If you want to understand or try a skill before setting up assessment tools, start with [Using a skill](../../docs/using-skills.md). The commands below are for readers comfortable installing Python tools and running commands.
 
 Choose a starting point.
 
@@ -187,7 +187,7 @@ Rewriting happens after scanning and before adjudication, including usable retai
 
 ### How findings are reviewed
 
-The packaged [system prompt](https://github.com/Code-dot-mil/SkLC/blob/main/products/assessment-kit/src/skill_assessment/prompts/adjudicate.md) instructs the model to treat skill text and scanner output as evidence. Each finding receives a true-positive, false-positive, or uncertain determination with a reason. Confidence scores, scanner tags, and coverage diagnostics inform the review without establishing safety by themselves.
+The packaged [system prompt](src/skill_assessment/prompts/adjudicate.md) instructs the model to treat skill text and scanner output as evidence. Each finding receives a true-positive, false-positive, or uncertain determination with a reason. Confidence scores, scanner tags, and coverage diagnostics inform the review without establishing safety by themselves.
 
 The kit validates finding order and identity and checks that the safety judgment agrees with the findings. Each request contains only its batch of findings, with original finding indices and shared scanner coverage facts. The kit assembles one adjudication in original order and combines safety and coverage judgments conservatively, without another model call. A failed batch preserves earlier validated determinations in the artifact but leaves the overall adjudication incomplete. Reports include scope, status, supplied file paths, provider/model, creation time, duration, call counts, and combined token usage when available. Unknown token usage is null; credentials and endpoint URLs are excluded.
 
@@ -270,10 +270,10 @@ This leaves the scanner report unchanged, including any native failures. It does
 
 ## Development
 
-To build the wheel from repository source, run at the repository root:
+From the repository root, run this command to build the wheel from the current Git commit. It uses `uv build` and writes the wheel to `release/assessment-kit/`.
 
 ```sh
-uv build --wheel products/assessment-kit --out-dir release/assessment-kit
+PYTHONPATH=maintainer/src python -m sklc_maintainer.packaging wheel --output-dir release/assessment-kit
 ```
 
 From this product directory, `uv run --extra test pytest` tests the kit without requiring SkillSpector or provider credentials. The real static integration test runs only when the scanner is on `PATH`.

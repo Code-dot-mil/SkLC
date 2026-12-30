@@ -88,8 +88,7 @@ jobs:
       - name: Build assessment wheel
         shell: bash
         run: |
-          uv build --wheel --python "$(command -v python)" \
-            products/assessment-kit --out-dir "$RELEASE_DIR/assets"
+          python -m sklc_maintainer.packaging wheel --output-dir "$RELEASE_DIR/assets"
       - name: Build operator kit
         run: >-
           uv run python -m sklc_maintainer.packaging operator --version "$RELEASE_VERSION"

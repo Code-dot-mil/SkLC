@@ -44,6 +44,8 @@ Three rules hold it together:
 - **Agents are a reader, not a fourth doc type.** AGENTS.md is their entry point. It holds agent-specific instructions that have no better home elsewhere, such as commands, boundaries, and definitions of done. Whenever possible, it links to the same canonical files people use.
 - **One source of truth.** Where feasible and practical we should not maintain parallel versions of human and agent instructions. Essential instructions may be directly stated in AGENTS.md when that is determined necessary for correct agent behavior, because agents often do not read linked documents even when told to ([SWE-CC, §4.2](https://arxiv.org/html/2610.06193v1#S4.SS2); an arXiv preprint, not yet peer reviewed). For task-specific detail, say when to read the linked guide and what to apply from it. Keep the full procedure in one maintained source.
 
+Use relative links between files in the same repository so readers stay on the branch they are reviewing. In SkLC downloads, the packager adjusts links to the local paths of included documents. For documents outside the download, it links to the exact Git commit used for the build.
+
 A quick test for placement: if a doc changes when strategy or scope changes, it is product. If it changes when code or process changes, it is engineering.
 
 ## Audiences

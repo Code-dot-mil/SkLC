@@ -63,7 +63,7 @@ CI generates each summary from its report pair when packaging this download. Sum
 
 ### Regenerate a summary when needed
 
-To produce a summary yourself from a report pair, install the assessment-kit wheel by following its [installation guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/assessment-kit/README.md#installation). Regenerating a summary requires Python and the installed kit, but no SkillSpector installation, provider credentials, or new scan.
+To produce a summary yourself from a report pair, install the assessment-kit wheel by following its [installation guide](../assessment-kit/README.md#installation). Regenerating a summary requires Python and the installed kit, but no SkillSpector installation, provider credentials, or new scan.
 
 From the working directory containing the installation's `.venv`, point `--assessment-dir` at the selected skill's extracted directory. For example, if you extracted this download into `bundle-assessments/` there:
 
@@ -71,7 +71,7 @@ From the working directory containing the installation's `.venv`, point `--asses
 uv run --no-project skill-assessment summarize   --assessment-dir ./bundle-assessments/python-secure-code-review > assessment.md
 ```
 
-Open `assessment.md`. The command reads the reports without changing them. See [summary interpretation](https://github.com/Code-dot-mil/SkLC/blob/main/products/assessment-kit/README.md#summarize) for detailed usage.
+Open `assessment.md`. The command reads the reports without changing them. See [summary interpretation](../assessment-kit/README.md#summarize) for detailed usage.
 
 ## Decide what needs attention
 
@@ -86,7 +86,7 @@ Read the summary's **Scope** and coverage rationale even when the confirmed-find
 
 Older reports may cover only `SKILL.md` and scanner evidence. Use the scope recorded in each report to interpret it. When present, `metadata.supplied_files` in `adjudication.json` lists the files sent to the adjudicator, and `metadata.skipped_files` lists requested files the kit could not supply. Treat `safe_to_use: true` as a judgment about the evidence reviewed.
 
-Summarizing checks that findings and determinations agree, but does not compare the reports with your local skill files. If you modify a skill, assess that version again using the [assessment guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/assessment-kit/README.md#assess).
+Summarizing checks that findings and determinations agree, but does not compare the reports with your local skill files. If you modify a skill, assess that version again using the [assessment guide](../assessment-kit/README.md#assess).
 
 ## How these reports are maintained
 

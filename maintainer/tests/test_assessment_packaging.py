@@ -1,13 +1,44 @@
 """Exercise the assessment download through its public packaging and reading commands."""
 
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from posixpath import dirname, join, normpath
 from zipfile import ZipFile
 
 import pytest
 from skill_assessment.errors import ScanError
+
+
+def relative_documents(text: str):
+    for link in re.findall(r"\]\(([^)]+)\)", text):
+        assert "github.com/Code-dot-mil/SkLC/blob/main/" not in link, link
+        path, _, section = link.partition("#")
+        if path.endswith(".md") and "://" not in path:
+            yield path, section
+
+
+def headings(text: str):
+    for heading in re.findall(r"^#+ (.+)$", text, re.MULTILINE):
+        yield re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+
+
+def test_source_guides_follow_the_current_checkout():
+    root = Path(__file__).resolve().parents[2]
+    products = root / "products"
+    guides = [
+        root / "README.md", root / "CONTRIBUTING.md", root / "docs/architecture.md", root / "docs/using-skills.md",
+        *products.glob("*/README.md"), *products.glob("deployment-kit/*/README.md"),
+        *products.glob("deployment-kit/*/docs/*.md"),
+    ]
+    for guide in guides:
+        for target, section in relative_documents(guide.read_text(encoding="utf-8")):
+            document = guide.parent / target
+            assert document.is_file(), f"{guide} links to {target}"
+            if section:
+                assert section in headings(document.read_text(encoding="utf-8")), f"{guide} links to {target}#{section}"
 
 
 @pytest.mark.parametrize("external_reports", [False, True])
@@ -68,7 +99,7 @@ def test_invalid_report_pair_prevents_publishing_an_assessment_download(tmp_path
     output = tmp_path / "assessments.zip"
 
     with pytest.raises(ScanError):
-        package_assessments(tmp_path, output, None)
+        package_assessments(tmp_path, output, None, "test-revision")
     assert not output.exists()
 
 
@@ -99,8 +130,22 @@ def product_checkout(tmp_path):
     return source, package
 
 
+def test_wheel_description_links_to_its_source_revision(product_checkout, tmp_path):
+    source, package = product_checkout
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+    package("wheel", "--output-dir", str(tmp_path))
+    wheel, = tmp_path.glob("*.whl")
+    with ZipFile(wheel) as archive:
+        metadata, = (name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+        description = archive.read(metadata).decode()
+    for target in ("docs/using-skills.md", "products/assessment-kit/src/skill_assessment/prompts/adjudicate.md"):
+        assert f"](https://github.com/Code-dot-mil/SkLC/blob/{revision}/{target})" in description
+
+
 def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
     source, package = product_checkout
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+    permalink = f"https://github.com/Code-dot-mil/SkLC/blob/{revision}"
     name = "code-change-description"
     skill_file = source / f"products/skill-bundle/{name}/SKILL.md"
     committed_skill = skill_file.read_bytes()
@@ -116,7 +161,15 @@ def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
             "--wheel", str(wheel), "--version", "1.2.3", "--output-dir", str(tmp_path))
     with ZipFile(bundle) as archive:
         assert archive.read(f"skills/{name}/SKILL.md") == committed_skill
+        assert f"]({permalink}/docs/using-skills.md)" in archive.read("README.md").decode()
+    with ZipFile(evidence) as archive:
+        assert f"]({permalink}/products/assessment-kit/README.md#summarize)" in archive.read("README.md").decode()
     with ZipFile(tmp_path / "deployment-kit-operator-1.2.3.zip") as archive:
+        assert "](assessment/README.md#review-scope)" in archive.read("README.md").decode()
+        assert "](../README.md)" in archive.read("assessment/container/README.md").decode()
+        assert f"]({permalink}/docs/using-skills.md)" in archive.read("upstream/bundle.md").decode()
+        guide = archive.read("assessment/README.md").decode()
+        assert f"]({permalink}/products/assessment-kit/src/skill_assessment/prompts/adjudicate.md)" in guide
         assert archive.read(f"upstream/skills/{name}/SKILL.md") == committed_skill
         assert archive.read(f"assessment/{wheel.name}") == wheel.read_bytes()
         assert archive.read("assessment/requirements.txt").decode().strip() == f"./assessment/{wheel.name}"
@@ -136,6 +189,12 @@ def test_product_downloads_compose_committed_inputs(product_checkout, tmp_path):
         assert "public/.gitkeep" not in archive.namelist()
         for path in (".gitlab-ci.yml", "README.md", "docs/install.md", "docs/deploy-gitlab-pages.md"):
             assert archive.read(path)
+        for path in ("README.md", "docs/install.md", "docs/deploy-gitlab-pages.md", "docs/deploy-static-hosting.md"):
+            for target, section in relative_documents(archive.read(path).decode()):
+                document = normpath(join(dirname(path), target))
+                assert document in archive.namelist()
+                if section:
+                    assert section in headings(archive.read(document).decode())
 
 
 @pytest.mark.parametrize("problem", ["stale-evidence", "unsafe-path"])

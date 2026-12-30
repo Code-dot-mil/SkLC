@@ -4,7 +4,7 @@
 
 Open the [SkLC Skill Exchange](https://code-dot-mil.github.io/skills/). Choose a skill and read its description to see whether it fits your task.
 
-Each skill page shows its security assessment under **Assessment Evidence**, and the [bundle assessment guide](https://github.com/Code-dot-mil/SkLC/blob/main/products/skill-bundle-assessments/README.md#read-the-included-summary) explains how to read the results.
+Each skill page shows its security assessment under **Assessment Evidence**, and the [bundle assessment guide](../products/skill-bundle-assessments/README.md#read-the-included-summary) explains how to read the results.
 
 ## Download and install
 

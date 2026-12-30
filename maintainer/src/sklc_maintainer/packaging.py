@@ -2,14 +2,37 @@
 
 import argparse
 import io
+import posixpath
+import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from .release import validate_version
+from .release import RELEASE_REPOSITORY, validate_version
+
+ASSESSMENT_GUIDE = "products/assessment-kit/README.md"
+
+
+def packaged_guides(source: Path, revision: str, layout: dict[str, str]) -> dict[str, bytes]:
+    """Resolve repository-relative Markdown links against this download's source-to-output map."""
+    def render(original: str, destination: str) -> bytes:
+        def resolve(match: re.Match[str]) -> str:
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(original), match[0]))
+            if target.startswith("../"):
+                raise ValueError(f"Documentation link outside repository in {original}: {match[0]}")
+            if target in layout:
+                return posixpath.relpath(layout[target], posixpath.dirname(destination) or ".")
+            return f"https://github.com/{RELEASE_REPOSITORY}/blob/{revision}/{target}"
+
+        text = (source / original).read_text(encoding="utf-8")
+        # Replace only relative .md paths, leaving fragments, external URLs and in-page links intact.
+        return re.sub(r"(?<=\]\()(?!/)[\w./-]+\.md(?=[#)])", resolve, text).encode()
+
+    return {destination: render(original, destination) for original, destination in layout.items()}
 
 
 def bundle_selection(source: Path) -> dict[str, Path]:
@@ -30,10 +53,10 @@ def write_zip(output: Path, files: dict[str, bytes]) -> Path:
     return output
 
 
-def package_bundle(source: Path, output: Path) -> Path:
+def package_bundle(source: Path, output: Path, revision: str) -> Path:
     if output.exists():
         raise FileExistsError(output)
-    files = {"README.md": (source / "products/skill-bundle/README.md").read_bytes()}
+    files = packaged_guides(source, revision, {"products/skill-bundle/README.md": "README.md"})
     for name, directory in bundle_selection(source).items():
         for path in directory.rglob("*"):
             if path.is_symlink():
@@ -43,14 +66,14 @@ def package_bundle(source: Path, output: Path) -> Path:
     return write_zip(output, files)
 
 
-def package_assessments(source: Path, output: Path, source_dir: Path | None) -> Path:
+def package_assessments(source: Path, output: Path, source_dir: Path | None, revision: str) -> Path:
     from skill_assessment.commands.summarize import summarize
 
     if output.exists():
         raise FileExistsError(output)
     committed = source / "products/skill-bundle-assessments"
     reports = committed if source_dir is None else source_dir
-    files = {"README.md": (committed / "README.md").read_bytes()}
+    files = packaged_guides(source, revision, {"products/skill-bundle-assessments/README.md": "README.md"})
     for name in bundle_selection(source):
         for filename in ("skillspector.json", "adjudication.json"):
             report = reports / name / filename
@@ -69,7 +92,7 @@ def checked_path(name: str) -> PurePosixPath:
 
 
 def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
-                     wheel: Path, output_dir: Path, version: str, source_version: str) -> Path:
+                     wheel: Path, output_dir: Path, version: str, source_version: str, revision: str) -> Path:
     from skill_assessment.hashing import skill_digest
     from skill_assessment.reports import is_current_assessment
 
@@ -79,7 +102,11 @@ def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
         "astro.config.mjs", "tsconfig.json", ".npmrc",
     )}
     roots.update({operator / "src": "src", operator / "pyproject.toml": "pyproject.toml"})
-    files = {}
+    files = packaged_guides(source, revision, {
+        "products/deployment-kit/operator/docs/README.md": "README.md",
+        "products/deployment-kit/operator/containers/assessment/README.md": "assessment/container/README.md",
+        ASSESSMENT_GUIDE: "assessment/README.md",
+    })
     for root, destination in roots.items():
         if not root.exists():
             raise ValueError(f"Missing committed product source: {root}")
@@ -91,21 +118,14 @@ def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
     files.update({
         ".gitlab-ci.yml": (operator / "ci/gitlab/.gitlab-ci.yml").read_bytes(),
         "ci/assessment.yml": (operator / "ci/gitlab/assessment.yml").read_bytes(),
-        "README.md": (operator / "docs/README.md").read_bytes()
-        .replace(b"../containers/assessment/README.md", b"assessment/container/README.md")
-        .replace(b"../../../assessment-kit/README.md", b"assessment/README.md"),
         "ci/configure_runtime_trust.py": (operator / "ci/gitlab/configure_runtime_trust.py").read_bytes(),
-        "assessment/README.md": (source / "products/assessment-kit/README.md").read_bytes(),
         f"assessment/{wheel.name}": wheel.read_bytes(),
         "assessment/requirements.txt": f"./assessment/{wheel.name}\n".encode(),
         "VERSION": (source_version + "\n").encode(),
         ".gitignore": (operator / ".gitignore").read_bytes(),
     })
-    for name in ("Dockerfile", ".dockerignore", "README.md"):
-        content = (operator / "containers/assessment" / name).read_bytes()
-        files[f"assessment/container/{name}"] = content.replace(
-            b"../../../../assessment-kit/README.md", b"../README.md",
-        )
+    for name in ("Dockerfile", ".dockerignore"):
+        files[f"assessment/container/{name}"] = (operator / "containers/assessment" / name).read_bytes()
     names = set()
     with ZipFile(bundle_path) as bundle:
         for item in bundle.infolist():
@@ -140,21 +160,22 @@ def package_operator(source: Path, bundle_path: Path, assessments_path: Path,
     return write_zip(output_dir / f"deployment-kit-operator-{version}.zip", files)
 
 
-def stage_prebuilt(source: Path, site_dir: Path, output: Path) -> Path:
+def stage_prebuilt(source: Path, site_dir: Path, output: Path, revision: str) -> Path:
     shutil.copytree(site_dir, output / "public")
     (output / "public/.gitkeep").unlink(missing_ok=True)
     prebuilt = source / "products/deployment-kit/prebuilt"
     shutil.copy2(prebuilt / "ci/gitlab/.gitlab-ci.yml", output / ".gitlab-ci.yml")
-    shutil.copy2(prebuilt / "docs/README.md", output / "README.md")
+    guides = ("README.md", "docs/install.md", "docs/deploy-gitlab-pages.md", "docs/deploy-static-hosting.md")
+    layout = {f"products/deployment-kit/prebuilt/{name}": name for name in guides}
     (output / "docs").mkdir()
-    for name in ("install.md", "deploy-gitlab-pages.md", "deploy-static-hosting.md"):
-        shutil.copy2(prebuilt / "docs" / name, output / "docs" / name)
+    for name, content in packaged_guides(source, revision, layout).items():
+        (output / name).write_bytes(content)
     return output
 
 
-def package_prebuilt(source: Path, site_dir: Path, output_dir: Path, version: str) -> Path:
+def package_prebuilt(source: Path, site_dir: Path, output_dir: Path, version: str, revision: str) -> Path:
     with tempfile.TemporaryDirectory(prefix="sklc-prebuilt-") as temporary:
-        staged = stage_prebuilt(source, site_dir, Path(temporary) / "prebuilt")
+        staged = stage_prebuilt(source, site_dir, Path(temporary) / "prebuilt", revision)
         output_dir.mkdir(parents=True, exist_ok=True)
         output = output_dir / f"deployment-kit-prebuilt-{version}"
         return Path(shutil.make_archive(str(output), "zip", root_dir=staged))
@@ -163,7 +184,7 @@ def package_prebuilt(source: Path, site_dir: Path, output_dir: Path, version: st
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("bundle", "assessments", "operator", "prebuilt"):
+    for name in ("bundle", "assessments", "operator", "prebuilt", "wheel"):
         command = commands.add_parser(name)
         command.add_argument("--repo-root", type=Path, default=Path.cwd())
         if name in {"bundle", "assessments"}:
@@ -194,20 +215,29 @@ def main() -> None:
         with tarfile.open(fileobj=io.BytesIO(committed)) as archive:
             archive.extractall(source, filter="data")
         if args.command == "bundle":
-            output = package_bundle(source, args.output)
+            output = package_bundle(source, args.output, revision)
         elif args.command == "assessments":
-            output = package_assessments(source, args.output, args.source_dir)
+            output = package_assessments(source, args.output, args.source_dir, revision)
+        elif args.command == "wheel":
+            # Setuptools embeds the README as metadata. Modify only the temporary Git snapshot.
+            readme = packaged_guides(source, revision, {ASSESSMENT_GUIDE: "README.md"})
+            (source / ASSESSMENT_GUIDE).write_bytes(readme["README.md"])
+            subprocess.run([
+                "uv", "build", "--wheel", "--python", sys.executable,
+                str(source / "products/assessment-kit"), "--out-dir", str(args.output_dir.resolve()),
+            ], check=True)
+            return
         elif args.command == "operator":
             from skill_exchange.build_info import site_version
 
             output = package_operator(source, args.bundle, args.assessments, args.wheel, args.output_dir, args.version,
-                                      site_version(args.repo_root / "products/deployment-kit/operator"))
+                                      site_version(args.repo_root / "products/deployment-kit/operator"), revision)
         else:
             site = args.site_dir if args.site_dir.is_absolute() else args.repo_root / args.site_dir
             if args.stage:
-                output = stage_prebuilt(source, site, args.output_dir)
+                output = stage_prebuilt(source, site, args.output_dir, revision)
             else:
-                output = package_prebuilt(source, site, args.output_dir, args.version)
+                output = package_prebuilt(source, site, args.output_dir, args.version, revision)
     print(output)
 
 

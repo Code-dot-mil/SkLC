@@ -1,6 +1,6 @@
 # Install the prebuilt deployment kit
 
-Download `deployment-kit-prebuilt-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). Before extracting it, follow [Verify the download](../README.md#verify-the-download) in the kit's root README. If you're reading this guide in the source repository, see the [Prebuilt README on GitHub](https://github.com/Code-dot-mil/SkLC/blob/main/products/deployment-kit/prebuilt/docs/README.md#verify-the-download).
+Download `deployment-kit-prebuilt-<version>.zip` from [SkLC Releases](https://github.com/Code-dot-mil/SkLC/releases). Before extracting it, follow [Verify the download](../README.md#verify-the-download) in the kit's root README.
 
 ## Extract the verified ZIP
 

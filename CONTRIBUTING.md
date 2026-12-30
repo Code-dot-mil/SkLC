@@ -93,7 +93,7 @@ After [development setup](#first-time-setup), run this command from the reposito
 PYTHONPATH=maintainer/src python -m sklc_maintainer.packaging bundle --output release/skill-bundle.zip
 ```
 
-The packaging tool also supports `assessments`, `operator`, and `prebuilt`. Use each subcommand's `--help` for its inputs. See [product boundaries](docs/product-boundaries.md) for what belongs in each download.
+The packaging tool also supports `assessments`, `wheel`, `operator`, and `prebuilt`. Use each subcommand's `--help` for its inputs. The [wheel command](products/assessment-kit/README.md#development) prepares the README for distribution before running `uv build`. See [product boundaries](docs/product-boundaries.md) for what belongs in each download.
 
 ## CI Changes
 

@@ -14,20 +14,22 @@ Install `actionlint` and `shellcheck` with your system package manager. On macOS
 brew install actionlint shellcheck
 ```
 
-The npm lockfiles pin ESLint, typescript-eslint, React Hooks and Astro plugins, Astro checking, markdownlint-cli2, and Prettier. The Python lockfile pins gitlab-ci-verify-bin, which bundles its own ShellCheck.
+The npm lockfiles pin ESLint, typescript-eslint, React Hooks and Astro plugins, the Astro content mapper, markdownlint-cli2, and Prettier. The Python lockfile pins gitlab-ci-verify-bin, which bundles its own ShellCheck.
 
 | Command | Scope |
 | --- | --- |
 | `just python-lint` | Python implementation, tooling, and tests through Ruff |
-| `just site-typecheck` | Existing TypeScript compiler check |
-| `just site-code-lint` | JavaScript, TypeScript, React Hooks, and Astro syntax through ESLint |
-| `just site-astro-check` | Astro and TypeScript diagnostics through `astro check` |
+| `just site-typecheck` | TypeScript diagnostics through the native TypeScript 7 compiler |
+| `just site-code-lint` | JavaScript, typed TypeScript rules, React Hooks, and Astro syntax through ESLint |
+| `just site-astro-check` | Astro and TypeScript diagnostics through TypeScript 7 and the Astro content mapper |
 | `just markdown-lint` | Markdown structure, including agent and bundled skills |
 | `just markdown-check` | Markdown formatting through Prettier |
 | `just github-lint` | GitHub Actions configuration and embedded ShellCheck diagnostics |
 | `just gitlab-lint` | GitLab template scripts through the verifier's bundled ShellCheck |
 
 `just lint` runs these checks and stops on failure. Run individual commands to collect the full baseline when multiple checks fail. GitHub CI runs each check on pull requests and pushes to `main`, with independent results for Python, GitLab scripts, TypeScript, ESLint, Astro, Markdown structure, Markdown formatting, and workflow lint. The final site artifact requires all check jobs to succeed.
+
+The site installs TypeScript 7 as `@typescript/native` and calls its compiler explicitly in the typecheck scripts. ESLint uses the JavaScript compiler API from `typescript` 6 for its type-aware rules. The Astro check runs `astro sync` first to generate Astro types, then uses `tsconfig.astro.json` with `--runExternalCode` to load the locked Astro content mapper and check `.astro` files.
 
 CI installs the locked npm dependencies and GitLab verifier, and downloads actionlint 1.7.12 with SHA-256 verification. The workflow job checks that the Ubuntu runner's ShellCheck is available before invoking actionlint, so shell analysis cannot be silently omitted. These checks run on GitHub-hosted runners and require no provider credentials.
 

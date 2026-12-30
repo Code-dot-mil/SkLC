@@ -4,9 +4,9 @@
 
 ## Upload to a hosting service
 
-1. Open your site's file manager and go to the folder served at the site's main URL. For Google Cloud Storage, open the bucket configured for the website.
+1. Open your site's file manager and go to the folder served at the site's main URL.
 2. On your computer, open the extracted `public/` folder. Select all the files and subfolders inside it and upload them to that destination. Keep the subfolders intact. After the upload, `index.html` should be at the top level.
-3. Set the site's index page to `index.html` in the hosting settings. [Google Cloud Storage website settings](https://docs.cloud.google.com/storage/docs/hosting-static-website)
+3. Set the site's index page to `index.html` in the hosting settings.
 
 ## Deploy to an Apache or NGINX server
 

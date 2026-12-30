@@ -12,11 +12,10 @@ Creating a skill is more than crafting useful instructions. Its authors need to 
 
 ## Status
 
-We’re preparing v1.4.0 for teams to try SkLC and share feedback. The [product table below](#choose-a-starting-point) shows what each product does and links to its setup guide. Wait for v1.4.0 to be published before downloading packages to try.
+The latest stable release is version 1.3.0. The [product table below](#use-it) shows what each product does and links to its setup guide.
 
-- **Feedback on v1.4.0.** We’d like to hear what you think of [assessments from Operator merge requests](https://github.com/Code-dot-mil/SkLC/pull/114), the [version and build date in the exchange footer](https://github.com/Code-dot-mil/SkLC/pull/115), and the assessment kit’s ability to [review findings in batches with supporting files](https://github.com/Code-dot-mil/SkLC/pull/116).
-- **Operator upgrades.** Upgrade testing is still underway. The proposed [ready-to-deploy kit](https://github.com/Code-dot-mil/SkLC/pull/143) includes procedures for future upgrades and rollback. [Direct installation of bundled skills through the Skills CLI](https://github.com/Code-dot-mil/SkLC/pull/129) is also proposed.
 - **Exchange preview.** The upstream Skill Exchange is deployed from [Code-dot-mil/skills](https://github.com/Code-dot-mil/skills) using the SkLC Operator kit. [Open the preview](https://code-dot-mil.github.io/skills/) to browse the bundled skills and their assessment reports.
+- **Operator upgrades.** Upgrade testing is still underway. The proposed [ready-to-deploy kit](https://github.com/Code-dot-mil/SkLC/pull/143) includes procedures for future upgrades and rollback. [Direct installation of bundled skills through the Skills CLI](https://github.com/Code-dot-mil/SkLC/pull/129) is also proposed.
 - **Skills under evaluation.** The bundled skills help us maintain this repository. We’re considering a few general-purpose maintainer skills for the bundle, including [scoping contributions](.agents/skills/scope-maintainable-contribution/SKILL.md), [writing tests that hold up through refactoring](.agents/skills/durable-behavior-tests/SKILL.md), and [pair programming with agents](.agents/skills/pair-programming/SKILL.md). The SkLC-specific skills in [.agents/skills/](.agents/skills/) help with tasks such as preparing and evaluating releases.
 
 ### Validation
@@ -59,7 +58,7 @@ These stages form a cycle. Feedback during use—or a problem found during valid
 
 The tools in this repository support parts of that lifecycle. The assessment kit helps gather validation evidence, while the skill bundle and deployment kits help distribute skills and assessment reports.
 
-### Choose a starting point
+## Use it
 
 | Your goal | What to use (starting point) | Guide | Download |
 | --- | --- | --- | --- |
@@ -70,7 +69,7 @@ The tools in this repository support parts of that lifecycle. The assessment kit
 
 Download the package for your chosen path from [GitHub Releases](https://github.com/Code-dot-mil/SkLC/releases). Follow its installation guide to compare the download's SHA-256 checksum with the value displayed on the release page; matching checksums verify download integrity. The guides also cover required tools, package contents, and how to verify a successful installation or deployment.
 
-## Project documentation
+## Contribute
 
 - [Architecture](docs/architecture.md) explains how the products fit together and how skills and reports become a website.
 - [CI](CI.md) explains validation and preview artifacts. [Releasing SkLC](docs/releasing.md) covers draft preparation and publication.
@@ -78,15 +77,12 @@ Download the package for your chosen path from [GitHub Releases](https://github.
 - [Contributing](CONTRIBUTING.md) covers source development, tool installation, local checks, and generated files. Start here to make or suggest changes to any portion of the SkLC.
 - [Agent instructions](AGENTS.md) describe how agents should work in this repository.
 
-### Security
+## Security
 
 - [Security policy](SECURITY.md) explains how to report a security issue.
 - [Assessment scope and limits](products/assessment-kit/README.md#review-scope) describes what the assessment kit reviews.
 
-### Governance
+## License and governance
 
 - [Governance](GOVERNANCE.md) explains who reviews skill changes, how reviewers use assessment evidence, and who approves publication.
-
-### License
-
 - The repository has yet to publish a project-wide license.

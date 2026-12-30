@@ -36,6 +36,7 @@ markdown-check:
 
 github-lint:
     actionlint
+    actionlint products/deployment-kit/operator/ci/github/pages.yml
 
 # Local script checks only; GitLab API validation needs a consuming project.
 gitlab-lint:

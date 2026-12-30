@@ -1,25 +1,25 @@
 {
   "safe_to_use": true,
-  "summary": "No security issues were reported in the supplied SKILL.md, and the content appears limited to guidance for drafting concise PR/MR descriptions without instructing tool use, exfiltration, or unsafe actions.",
-  "coverage_sufficient": false,
-  "coverage_reason": "The supplied evidence covers only SKILL.md and notes unresolved local references in that file, so adjudication is limited and not fully complete.",
+  "summary": "No scanner findings were reported for the skill. SKILL.md is non-executable documentation describing how to draft PR/MR descriptions, and all applicable analyzers completed without issues. The two unresolved references are non-fatal mentions of placeholder/guessed issue links within the markdown, not missing external files requiring inspection.",
+  "coverage_sufficient": true,
+  "coverage_reason": "The sole component (SKILL.md) was fully inspected with 100% coverage; no executable scripts or additional files are in scope, and the partial reference-resolution items are non-fatal textual references, not material inspection gaps.",
   "findings": [],
   "status": "completed",
   "scope": "MVP: examines SKILL.md and scanner evidence only; additional skill files are not independently reviewed.",
   "metadata": {
-    "provider": "azure_openai",
-    "model": "gpt-5.4",
-    "response_model": "gpt-5.4-2026-03-05",
-    "created_at": "2026-11-11T19:47:28.265860+00:00",
-    "duration_seconds": 2.332,
+    "provider": "openai_compatible",
+    "model": "nemotron-3.5-super-vl",
+    "response_model": "nemotron-3.5-super-vl",
+    "created_at": "2026-12-04T15:48:18.012894+00:00",
+    "duration_seconds": 38.022,
     "calls_attempted": 1,
     "calls_succeeded": 1,
     "token_usage": {
-      "prompt_tokens": 4786,
-      "completion_tokens": 95,
-      "total_tokens": 4881
+      "prompt_tokens": 5208,
+      "completion_tokens": 692,
+      "total_tokens": 5900
     },
     "enforce_coverage": false
   },
-  "skill_sha256": "fd59854a91eb69ec1f815584ba4669bb781b683c593cab497f2ddc98ea8c19ea"
+  "skill_sha256": "4e617b21c1ba395b3191993857db15c85116aca3e9f6ba162d11a5c0256c33b8"
 }

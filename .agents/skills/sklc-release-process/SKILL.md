@@ -68,4 +68,4 @@ Its tag already exists, so publishing does not create a new tag push or start a 
 
 After publication, inspect the release: confirm its commit, version, notes, prerelease status, and five assets. Download the needed product, compare its SHA-256 with GitHub's digest once, then unzip or install it and follow its guide. Report publication and any deployment results. On failure, describe the blocker and agree on recovery before moving tags or replacing a published release.
 
-Validate changes to the release script through actual release use. Do not add automated tests for it or create throwaway releases as tests.
+Use targeted automated tests when changing release decisions such as readiness and draft approval. Validate the live workflow through an authorized release.

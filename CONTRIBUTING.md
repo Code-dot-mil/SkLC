@@ -21,6 +21,24 @@ Skill packages under `products/skill-bundle/` are exchange content. Treat change
 
 For skill changes, follow [PR assessment review](CI.md#pull-request-assessment-review). Run the assessment in an approved environment and commit matching evidence with the changed skill. Local generation also requires current evidence. Keep report pairs with their exact skill content; do not hand-edit evidence to make generation pass.
 
+## Maintainer skill changes
+
+When adding or changing a skill under `.agents/skills/`, including deleting supporting files:
+
+1. Follow the [assessment prerequisites](products/assessment-kit/README.md#prerequisites) to install the scanner and configure the model provider. The commands below use the assessment kit from this checkout.
+2. From the repository root, run this block for each affected skill. Replace `code-review` with the skill's directory name. Git ignores reports under `assessment-reports/`.
+
+   ```sh
+   skill_name=code-review
+   report_dir="assessment-reports/$skill_name"
+   uv run --locked skill-assessment assess \
+     --skill ".agents/skills/$skill_name" --output-dir "$report_dir" &&
+     uv run --locked skill-assessment summarize --assessment-dir "$report_dir"
+   ```
+
+3. If assessment fails, read the error and inspect any diagnostics directory it reports. Fix the failure and rerun the block. The summary runs only after assessment succeeds because the report directory can still contain results from an earlier run.
+4. Review the new reports, remediate true positives, and rerun the block after changes. Include the final results in your pull request’s validation notes.
+
 ## First-Time Setup
 
 Install [Python 3.12](https://www.python.org/downloads/), [uv](https://docs.astral.sh/uv/getting-started/installation/), [Node.js 22 with npm](https://nodejs.org/en/download) (22.23.4 or a newer Node 22 patch), and [just](https://just.systems/man/en/packages.html). The [local lint guide](docs/linting.md) also covers the required `actionlint` and `shellcheck` tools.
